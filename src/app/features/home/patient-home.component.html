@@ -1,0 +1,144 @@
+<app-home-shell
+  badge="Patient"
+  title="Dashboard"
+  subtitle="Browse specialities, find doctors, and manage your upcoming appointments."
+  [username]="username()"
+  profileLink="/patient/profile"
+>
+  <section class="stats-grid" aria-label="Key metrics">
+    @for (stat of stats; track stat.label) {
+      <article class="stat-card stat-card--{{ stat.tone }}">
+        <p class="stat-label">{{ stat.label }}</p>
+        <p class="stat-value">{{ stat.value }}</p>
+        <p class="stat-hint">{{ stat.hint }}</p>
+      </article>
+    }
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="panel" aria-labelledby="specialities-heading">
+      <header class="panel-header">
+        <div>
+          <h2 id="specialities-heading">Specialities</h2>
+          <p>Select a department to start booking</p>
+        </div>
+      </header>
+      <div class="panel-body panel-body--padded">
+        <div class="speciality-grid">
+          @for (name of specialities; track name) {
+            <article class="speciality-card">
+              <span class="speciality-card-icon" aria-hidden="true">{{ specialityIcon(name) }}</span>
+              <h3>{{ name }}</h3>
+              <p>Find specialists near you</p>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <aside class="action-grid" aria-label="Quick actions">
+      <div class="action-card action-card--disabled" role="group" aria-disabled="true">
+        <span class="action-icon action-icon--book" aria-hidden="true">BK</span>
+        <div class="action-text">
+          <h3>Book appointment</h3>
+          <p>3-step guided booking workflow</p>
+        </div>
+        <span class="action-tag">Soon</span>
+      </div>
+      <a class="action-card" routerLink="/patient/profile">
+        <span class="action-icon action-icon--profile" aria-hidden="true">PR</span>
+        <div class="action-text">
+          <h3>Manage profile</h3>
+          <p>Update personal and medical records</p>
+        </div>
+      </a>
+      <div class="action-card action-card--disabled" role="group" aria-disabled="true">
+        <span class="action-icon action-icon--list" aria-hidden="true">AL</span>
+        <div class="action-text">
+          <h3>My appointments</h3>
+          <p>View and manage your bookings</p>
+        </div>
+        <span class="action-tag">Soon</span>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel" aria-labelledby="doctors-heading">
+    <header class="panel-header">
+      <div>
+        <h2 id="doctors-heading">Find a doctor</h2>
+        <p>Search by name, speciality, or area</p>
+      </div>
+    </header>
+    <div class="panel-body panel-body--padded">
+      <div class="search-field">
+        <label for="doctor-search">Doctor search</label>
+        <input
+          id="doctor-search"
+          type="search"
+          placeholder="e.g. Cardiology, Dr. Smith, Boston"
+          [value]="searchQuery()"
+          (input)="onSearch($event)"
+        />
+      </div>
+
+      @if (filteredDoctors().length === 0) {
+        <p class="empty-hint">No doctors match your search. Try a different speciality or area.</p>
+      } @else {
+        <div class="doctor-list">
+          @for (doctor of filteredDoctors(); track doctor.id) {
+            <article class="doctor-card">
+              <span class="doctor-avatar" aria-hidden="true">{{ doctorInitials(doctor.name) }}</span>
+              <div class="doctor-info">
+                <h3>{{ doctor.name }}</h3>
+                <p>{{ doctor.speciality }} · {{ doctor.area }}</p>
+              </div>
+              <div class="doctor-meta">
+                <p class="fee">${{ doctor.fees }}</p>
+                <p class="rating">★ {{ doctor.rating }}</p>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="my-appointments-heading">
+    <header class="panel-header">
+      <div>
+        <h2 id="my-appointments-heading">Your appointments</h2>
+        <p>Upcoming and pending visits</p>
+      </div>
+      <span class="panel-link">View all — coming soon</span>
+    </header>
+    <div class="panel-body">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Doctor</th>
+            <th scope="col">Speciality</th>
+            <th scope="col">When</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of appointments; track item.id) {
+            <tr>
+              <td><strong>{{ item.doctorName }}</strong></td>
+              <td>{{ item.speciality }}</td>
+              <td>{{ item.dateLabel }}, {{ item.time }}</td>
+              <td>
+                <span [class]="statusClass(item.status)">{{ item.status }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="coming-soon-banner">
+    The 3-step appointment booking flow will be available in the next release.
+  </p>
+</app-home-shell>

@@ -1,0 +1,116 @@
+<app-home-shell
+  badge="Doctor"
+  title="Dashboard"
+  subtitle="Overview of today's appointments, your patient panel, and schedule management."
+  [username]="username()"
+  profileLink="/doctor/profile"
+>
+  <section class="stats-grid" aria-label="Key metrics">
+    @for (stat of stats; track stat.label) {
+      <article class="stat-card stat-card--{{ stat.tone }}">
+        <p class="stat-label">{{ stat.label }}</p>
+        <p class="stat-value">{{ stat.value }}</p>
+        <p class="stat-hint">{{ stat.hint }}</p>
+      </article>
+    }
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="panel" aria-labelledby="appointments-heading">
+      <header class="panel-header">
+        <div>
+          <h2 id="appointments-heading">Appointment list</h2>
+          <p>Upcoming and today's consultations</p>
+        </div>
+        <span class="panel-link">View all — coming soon</span>
+      </header>
+      <div class="panel-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Patient</th>
+              <th scope="col">Speciality</th>
+              <th scope="col">When</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of appointments; track item.id) {
+              <tr>
+                <td>
+                  <strong>{{ item.patientName }}</strong>
+                </td>
+                <td>{{ item.speciality }}</td>
+                <td>{{ item.dateLabel }}, {{ item.time }}</td>
+                <td>
+                  <span [class]="statusClass(item.status)">{{ item.status }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="action-grid" aria-label="Quick actions">
+      <a class="action-card" routerLink="/doctor/profile">
+        <span class="action-icon action-icon--profile" aria-hidden="true">PR</span>
+        <div class="action-text">
+          <h3>Manage profile</h3>
+          <p>Update clinic, specialities, and availability</p>
+        </div>
+      </a>
+      <div class="action-card action-card--disabled" role="group" aria-disabled="true">
+        <span class="action-icon action-icon--schedule" aria-hidden="true">SC</span>
+        <div class="action-text">
+          <h3>Schedule management</h3>
+          <p>Block slots and manage calendar</p>
+        </div>
+        <span class="action-tag">Soon</span>
+      </div>
+      <div class="action-card action-card--disabled" role="group" aria-disabled="true">
+        <span class="action-icon action-icon--list" aria-hidden="true">AL</span>
+        <div class="action-text">
+          <h3>Full appointment list</h3>
+          <p>Filter by date, status, or patient</p>
+        </div>
+        <span class="action-tag">Soon</span>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel" aria-labelledby="patients-heading">
+    <header class="panel-header">
+      <div>
+        <h2 id="patients-heading">Patient details</h2>
+        <p>Recently seen patients in your panel</p>
+      </div>
+      <span class="panel-link">View all patients — coming soon</span>
+    </header>
+    <div class="panel-body">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Last visit</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (patient of patients; track patient.id) {
+            <tr>
+              <td><strong>{{ patient.name }}</strong></td>
+              <td>{{ patient.contact }}</td>
+              <td>{{ patient.lastVisit }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="coming-soon-banner">
+    Appointment list and schedule management modules will connect to the booking workflow in a
+    future release.
+  </p>
+</app-home-shell>

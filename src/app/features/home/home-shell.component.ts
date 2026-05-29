@@ -1,24 +1,49 @@
 import { Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/services/auth.service';
 
 @Component({
   selector: 'app-home-shell',
+  imports: [RouterLink],
   template: `
-    <main class="home-page">
-      <header class="home-header">
-        <div>
-          <p class="home-eyebrow">{{ eyebrow() }}</p>
-          <h1>{{ title() }}</h1>
-          <p class="home-subtitle">Signed in as <strong>{{ username() }}</strong></p>
+    <div class="dashboard-layout">
+      <header class="dashboard-topbar">
+        <a class="brand-mark" routerLink="/login" aria-label="Healthcare Portal home">
+          <span class="brand-icon" aria-hidden="true">+</span>
+          <span class="brand-text">Healthcare Portal</span>
+        </a>
+        <div class="topbar-actions">
+          @if (profileLink()) {
+            <a class="btn-ghost" [routerLink]="profileLink()">My profile</a>
+          }
+          <button type="button" class="btn-ghost btn-ghost--danger" (click)="logout()">
+            Sign out
+          </button>
         </div>
-        <button type="button" class="btn-outline" (click)="logout()">Sign out</button>
       </header>
-      <section class="home-content">
-        <ng-content />
-      </section>
-    </main>
+
+      <main class="dashboard-main">
+        <div class="dashboard-container">
+          <header class="dashboard-hero">
+            <div class="dashboard-hero-text">
+              @if (badge()) {
+                <span class="dashboard-badge">{{ badge() }}</span>
+              }
+              <h1>{{ title() }}</h1>
+              <p class="dashboard-subtitle">{{ subtitle() }}</p>
+              <p class="dashboard-user">
+                Signed in as <strong>{{ username() }}</strong>
+              </p>
+            </div>
+          </header>
+
+          <div class="dashboard-content">
+            <ng-content />
+          </div>
+        </div>
+      </main>
+    </div>
   `,
   styleUrl: './home-shell.component.css',
 })
@@ -27,8 +52,10 @@ export class HomeShellComponent {
   private readonly router = inject(Router);
 
   readonly title = input.required<string>();
-  readonly eyebrow = input.required<string>();
+  readonly subtitle = input.required<string>();
   readonly username = input.required<string>();
+  readonly badge = input<string>('');
+  readonly profileLink = input<string>('');
 
   protected logout(): void {
     this.auth.logout();
