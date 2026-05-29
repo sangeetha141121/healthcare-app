@@ -1,1 +1,35 @@
-/* You can add global styles to this file, and also import other style files */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --brand-primary: #0d9488;
+  --brand-secondary: #2563eb;
+  --surface: #ffffff;
+  --surface-muted: #f0fdfa;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border: #cbd5e1;
+  --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color: var(--text-primary);
+  background: var(--surface-muted);
+}
+
+button,
+input {
+  font: inherit;
+}

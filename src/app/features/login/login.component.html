@@ -1,0 +1,81 @@
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-heading">
+    <header class="login-header">
+      <div class="login-logo" aria-hidden="true">+</div>
+      <h1 id="login-heading">Healthcare Portal</h1>
+      <p>Sign in with your role to continue</p>
+    </header>
+
+    @if (authError(); as error) {
+      <div class="alert alert-error" role="alert">{{ error }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          placeholder="Enter username"
+          [class.invalid]="showError('username')"
+        />
+        @if (showError('username')) {
+          <span class="field-error">{{ errorMessage('username') }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Enter password"
+          [class.invalid]="showError('password')"
+        />
+        @if (showError('password')) {
+          <span class="field-error">{{ errorMessage('password') }}</span>
+        }
+      </div>
+
+      <fieldset class="role-fieldset">
+        <legend>Role</legend>
+        <div class="role-options">
+          @for (role of roles; track role.value) {
+            <label class="role-option">
+              <input type="radio" formControlName="role" [value]="role.value" />
+              <span>{{ role.label }}</span>
+            </label>
+          }
+        </div>
+        @if (showError('role')) {
+          <span class="field-error">{{ errorMessage('role') }}</span>
+        }
+      </fieldset>
+
+      <button class="btn-primary" type="submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    <aside class="demo-panel" aria-label="Demo accounts">
+      <h2>Demo accounts</h2>
+      <ul>
+        @for (account of demoAccounts; track account.userId) {
+          <li>
+            <button
+              type="button"
+              class="demo-btn"
+              (click)="fillDemo(account.username, account.password, account.role)"
+            >
+              {{ account.displayName }} ({{ account.role }})
+            </button>
+          </li>
+        }
+      </ul>
+    </aside>
+  </section>
+</main>
