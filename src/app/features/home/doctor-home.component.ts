@@ -1,12 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { AppointmentStorageService } from '../../core/appointment/services/appointment-storage.service';
+import { AppointmentStatus } from '../../core/appointment/models/appointment.model';
+import { formatDisplayDate } from '../../core/appointment/utils/appointment-date.util';
+import { PatientRegistryService } from '../../core/patient-registry/services/patient-registry.service';
 import { AuthService } from '../../core/auth/services/auth.service';
-import {
-  DOCTOR_DASHBOARD_STATS,
-  MOCK_DOCTOR_APPOINTMENTS,
-  MOCK_DOCTOR_PATIENTS,
-} from './data/home-mock.data';
 import { HomeShellComponent } from './home-shell.component';
 
 @Component({
@@ -15,14 +14,72 @@ import { HomeShellComponent } from './home-shell.component';
   templateUrl: './doctor-home.component.html',
   styleUrls: ['./home-dashboard.shared.css', './doctor-home.component.css'],
 })
-export class DoctorHomeComponent {
+export class DoctorHomeComponent implements OnInit {
   private readonly auth = inject(AuthService);
-
-  protected readonly stats = DOCTOR_DASHBOARD_STATS;
-  protected readonly appointments = MOCK_DOCTOR_APPOINTMENTS;
-  protected readonly patients = MOCK_DOCTOR_PATIENTS;
+  private readonly appointments = inject(AppointmentStorageService);
+  private readonly registry = inject(PatientRegistryService);
 
   protected readonly username = () => this.auth.session()?.username ?? '';
+
+  protected readonly stats = signal({
+    today: 0,
+    pending: 0,
+    patients: 0,
+  });
+
+  protected readonly appointmentPreview = signal<
+    readonly {
+      id: string;
+      patientName: string;
+      speciality: string;
+      dateLabel: string;
+      time: string;
+      status: string;
+    }[]
+  >([]);
+
+  protected readonly patientPreview = signal<
+    readonly { patientId: string; name: string; contact: string; lastVisit: string }[]
+  >([]);
+
+  ngOnInit(): void {
+    const session = this.auth.session();
+    if (!session) {
+      return;
+    }
+
+    const all = this.appointments.getForDoctor(session.userId);
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    this.stats.set({
+      today: all.filter((a) => a.scheduledDate === todayIso).length,
+      pending: all.filter((a) => a.status === AppointmentStatus.Pending).length,
+      patients: this.registry.getRegistryForDoctor(session.userId).length,
+    });
+
+    this.appointmentPreview.set(
+      all.slice(0, 4).map((a) => ({
+        id: a.id,
+        patientName: a.patientName,
+        speciality: a.speciality,
+        dateLabel: formatDisplayDate(a.scheduledDate),
+        time: a.timeSlot,
+        status: a.status,
+      })),
+    );
+
+    this.patientPreview.set(
+      this.registry
+        .getRegistryForDoctor(session.userId)
+        .slice(0, 4)
+        .map((p) => ({
+          patientId: p.patientId,
+          name: p.name,
+          contact: p.contact,
+          lastVisit: p.lastVisitLabel,
+        })),
+    );
+  }
 
   protected statusClass(status: string): string {
     return `status-badge status-badge--${status.toLowerCase()}`;

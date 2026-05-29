@@ -67,6 +67,7 @@
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
+  margin-bottom: 1.25rem;
 }
 
 .panel-header {
@@ -240,6 +241,10 @@
 
 .action-icon--list {
   background: linear-gradient(135deg, #c2410c, #f97316);
+}
+
+.action-icon--patients {
+  background: linear-gradient(135deg, #be123c, #fb7185);
 }
 
 .action-text h3 {

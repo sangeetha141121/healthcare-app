@@ -1,0 +1,160 @@
+<app-appointment-page-shell
+  badge="Doctor"
+  title="Patient registry"
+  subtitle="View patients in your panel with personal, medical, and visit history."
+  homeLink="/doctor/home"
+  breadcrumbCurrent="Patients"
+  actionLink="/doctor/appointments"
+  actionLabel="Appointments"
+>
+  <div class="registry-layout">
+    <section class="panel registry-list-panel" aria-labelledby="registry-list-heading">
+      <header class="panel-header">
+        <div>
+          <h2 id="registry-list-heading">Patients</h2>
+          <p>{{ filteredPatients().length }} in your panel</p>
+        </div>
+      </header>
+      <div class="panel-body panel-body--padded">
+        <div class="filter-field registry-search">
+          <label for="patient-search">Search patients</label>
+          <input
+            id="patient-search"
+            type="search"
+            placeholder="Name, contact, speciality, blood group"
+            (input)="onSearch($event)"
+          />
+        </div>
+
+        @if (filteredPatients().length === 0) {
+          <p class="empty-state">No patients match your search.</p>
+        } @else {
+          <ul class="patient-list" role="listbox" aria-label="Patient list">
+            @for (patient of filteredPatients(); track patient.patientId) {
+              <li>
+                <button
+                  type="button"
+                  class="patient-list-item"
+                  [class.patient-list-item--active]="selectedPatientId() === patient.patientId"
+                  (click)="selectPatient(patient)"
+                  role="option"
+                  [attr.aria-selected]="selectedPatientId() === patient.patientId"
+                >
+                  <span class="patient-avatar" aria-hidden="true">{{
+                    patientInitials(patient.name)
+                  }}</span>
+                  <span class="patient-list-text">
+                    <span class="patient-list-name">{{ patient.name }}</span>
+                    <span class="patient-list-meta"
+                      >{{ patient.totalVisits }} visit(s) · Last {{ patient.lastVisitLabel }}</span
+                    >
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+
+    @if (selectedPatient(); as patient) {
+      <section class="registry-detail" aria-labelledby="patient-detail-heading">
+        <header class="detail-header">
+          <div>
+            <h2 id="patient-detail-heading">{{ patient.name }}</h2>
+            <p class="detail-subtitle">
+              {{ patient.totalVisits }} appointment(s) with you · Last seen
+              {{ patient.lastVisitLabel }} ({{ patient.lastSpeciality }})
+            </p>
+          </div>
+        </header>
+
+        <div class="detail-grid">
+          <article class="detail-card">
+            <h3>Personal information</h3>
+            <dl class="detail-dl">
+              <div class="detail-row">
+                <dt>Name</dt>
+                <dd>{{ patient.name }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Age</dt>
+                <dd>{{ patient.age }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Gender</dt>
+                <dd>{{ genderLabel(patient.gender) }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Contact</dt>
+                <dd>{{ patient.contact }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Address</dt>
+                <dd>{{ patient.address }}</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="detail-card">
+            <h3>Medical information</h3>
+            <dl class="detail-dl">
+              <div class="detail-row">
+                <dt>Allergy</dt>
+                <dd>{{ patient.allergy }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Disease</dt>
+                <dd>{{ patient.disease }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Medication</dt>
+                <dd>{{ patient.medication }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Blood group</dt>
+                <dd>{{ patient.bloodGroup }}</dd>
+              </div>
+              <div class="detail-row full">
+                <dt>History</dt>
+                <dd>{{ patient.history }}</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <article class="detail-card detail-card--wide">
+          <h3>Visit history with you</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Time</th>
+                <th scope="col">Speciality</th>
+                <th scope="col">Status</th>
+                <th scope="col">Fee</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (apt of patient.appointments; track apt.id) {
+                <tr>
+                  <td>{{ formatDate(apt.scheduledDate) }}</td>
+                  <td>{{ apt.timeSlot }}</td>
+                  <td>{{ apt.speciality }}</td>
+                  <td>
+                    <span [class]="statusClass(apt.status)">{{ apt.status }}</span>
+                  </td>
+                  <td>${{ apt.fees }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </article>
+      </section>
+    } @else {
+      <section class="panel registry-empty-detail">
+        <p class="empty-state">Select a patient to view details.</p>
+      </section>
+    }
+  </div>
+</app-appointment-page-shell>
