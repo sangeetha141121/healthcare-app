@@ -1,0 +1,141 @@
+<app-profile-shell
+  title="Patient Profile"
+  subtitle="Manage your personal and medical information."
+  homeLink="/patient/home"
+>
+  @if (saveMessage(); as message) {
+    <div class="alert-success form-message" role="status">{{ message }}</div>
+  }
+
+  <form class="profile-form" [formGroup]="form" (ngSubmit)="save()">
+    <section class="profile-section" formGroupName="personal">
+      <h2>Personal Information</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="pat-name">Name</label>
+          <input id="pat-name" formControlName="name" [class.invalid]="showError('personal', 'name')" />
+          @if (showError('personal', 'name')) {
+            <span class="field-error">Name is required (min 2 characters).</span>
+          }
+        </div>
+        <div class="field">
+          <label for="pat-age">Age</label>
+          <input
+            id="pat-age"
+            type="number"
+            formControlName="age"
+            [class.invalid]="showError('personal', 'age')"
+          />
+          @if (showError('personal', 'age')) {
+            <span class="field-error">Enter a valid age (1–120).</span>
+          }
+        </div>
+        <div class="field">
+          <label for="pat-gender">Gender</label>
+          <select id="pat-gender" formControlName="gender">
+            @for (option of genderOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="pat-contact">Contact</label>
+          <input
+            id="pat-contact"
+            formControlName="contact"
+            [class.invalid]="showError('personal', 'contact')"
+          />
+          @if (showError('personal', 'contact')) {
+            <span class="field-error">Contact is required.</span>
+          }
+        </div>
+        <div class="field full-width">
+          <label for="pat-address">Address</label>
+          <textarea
+            id="pat-address"
+            rows="2"
+            formControlName="address"
+            [class.invalid]="showError('personal', 'address')"
+          ></textarea>
+          @if (showError('personal', 'address')) {
+            <span class="field-error">Address is required.</span>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="profile-section" formGroupName="medical">
+      <h2>Medical Information</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="pat-allergy">Allergy</label>
+          <input
+            id="pat-allergy"
+            formControlName="allergy"
+            placeholder="e.g. Penicillin, None"
+            [class.invalid]="showError('medical', 'allergy')"
+          />
+          @if (showError('medical', 'allergy')) {
+            <span class="field-error">Allergy information is required.</span>
+          }
+        </div>
+        <div class="field">
+          <label for="pat-disease">Disease</label>
+          <input
+            id="pat-disease"
+            formControlName="disease"
+            placeholder="e.g. Diabetes, None"
+            [class.invalid]="showError('medical', 'disease')"
+          />
+          @if (showError('medical', 'disease')) {
+            <span class="field-error">Disease information is required.</span>
+          }
+        </div>
+        <div class="field">
+          <label for="pat-medication">Medication</label>
+          <input
+            id="pat-medication"
+            formControlName="medication"
+            [class.invalid]="showError('medical', 'medication')"
+          />
+          @if (showError('medical', 'medication')) {
+            <span class="field-error">Medication is required.</span>
+          }
+        </div>
+        <div class="field">
+          <label for="pat-blood">Blood Group</label>
+          <select
+            id="pat-blood"
+            formControlName="bloodGroup"
+            [class.invalid]="showError('medical', 'bloodGroup')"
+          >
+            <option value="" disabled>Select blood group</option>
+            @for (group of bloodGroupOptions; track group) {
+              <option [value]="group">{{ group }}</option>
+            }
+          </select>
+          @if (showError('medical', 'bloodGroup')) {
+            <span class="field-error">Blood group is required.</span>
+          }
+        </div>
+        <div class="field full-width">
+          <label for="pat-history">History</label>
+          <textarea
+            id="pat-history"
+            rows="3"
+            formControlName="history"
+            placeholder="Past surgeries, chronic conditions, etc."
+            [class.invalid]="showError('medical', 'history')"
+          ></textarea>
+          @if (showError('medical', 'history')) {
+            <span class="field-error">Medical history is required.</span>
+          }
+        </div>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button class="btn-primary" type="submit">Save profile</button>
+    </div>
+  </form>
+</app-profile-shell>

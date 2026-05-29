@@ -55,3 +55,15 @@
   border-color: var(--brand-primary);
   color: var(--brand-primary);
 }
+
+.home-link {
+  display: inline-block;
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+}

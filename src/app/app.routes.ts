@@ -25,9 +25,25 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard([UserRole.Doctor])],
   },
   {
+    path: 'doctor/profile',
+    loadComponent: () =>
+      import('./features/profile/doctor-profile/doctor-profile.component').then(
+        (m) => m.DoctorProfileComponent,
+      ),
+    canActivate: [authGuard, roleGuard([UserRole.Doctor])],
+  },
+  {
     path: 'patient/home',
     loadComponent: () =>
       import('./features/home/patient-home.component').then((m) => m.PatientHomeComponent),
+    canActivate: [authGuard, roleGuard([UserRole.Patient])],
+  },
+  {
+    path: 'patient/profile',
+    loadComponent: () =>
+      import('./features/profile/patient-profile/patient-profile.component').then(
+        (m) => m.PatientProfileComponent,
+      ),
     canActivate: [authGuard, roleGuard([UserRole.Patient])],
   },
   { path: '**', redirectTo: 'login' },
