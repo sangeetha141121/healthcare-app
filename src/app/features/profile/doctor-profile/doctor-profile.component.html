@@ -1,12 +1,14 @@
 <app-profile-shell
+  badge="Doctor"
   title="Doctor Profile"
-  subtitle="Manage your personal, educational, clinic, speciality, and availability details."
+  subtitle="Maintain your professional credentials, clinic details, specialities, and weekly availability for patient bookings."
   homeLink="/doctor/home"
 >
   @if (saveMessage(); as message) {
     <div
-      class="alert-success form-message"
-      [class.alert-error]="message.includes('Select') || message.includes('Add at least')"
+      class="profile-alert"
+      [class.profile-alert--success]="!message.includes('Select') && !message.includes('Add at least')"
+      [class.profile-alert--error]="message.includes('Select') || message.includes('Add at least')"
       role="status"
     >
       {{ message }}
@@ -15,217 +17,265 @@
 
   <form class="profile-form" [formGroup]="form" (ngSubmit)="save()">
     <section class="profile-section" formGroupName="personal">
-      <h2>Personal Information</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label for="doc-name">Name</label>
-          <input id="doc-name" formControlName="name" [class.invalid]="showError('personal', 'name')" />
-          @if (showError('personal', 'name')) {
-            <span class="field-error">Name is required (min 2 characters).</span>
-          }
+      <header class="section-header">
+        <span class="section-icon" data-section="personal" aria-hidden="true"></span>
+        <div class="section-heading">
+          <h2>Personal Information</h2>
+          <p>Identity and contact details on file</p>
         </div>
-        <div class="field">
-          <label for="doc-age">Age</label>
-          <input
-            id="doc-age"
-            type="number"
-            formControlName="age"
-            [class.invalid]="showError('personal', 'age')"
-          />
-          @if (showError('personal', 'age')) {
-            <span class="field-error">Enter a valid age (22–90).</span>
-          }
-        </div>
-        <div class="field">
-          <label for="doc-gender">Gender</label>
-          <select id="doc-gender" formControlName="gender">
-            @for (option of genderOptions; track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
+      </header>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="doc-name">Name</label>
+            <input id="doc-name" formControlName="name" [class.invalid]="showError('personal', 'name')" />
+            @if (showError('personal', 'name')) {
+              <span class="field-error">Name is required (min 2 characters).</span>
             }
-          </select>
-        </div>
-        <div class="field">
-          <label for="doc-contact">Contact</label>
-          <input
-            id="doc-contact"
-            formControlName="contact"
-            [class.invalid]="showError('personal', 'contact')"
-          />
-          @if (showError('personal', 'contact')) {
-            <span class="field-error">Contact is required.</span>
-          }
-        </div>
-        <div class="field full-width">
-          <label for="doc-address">Address</label>
-          <textarea
-            id="doc-address"
-            rows="2"
-            formControlName="address"
-            [class.invalid]="showError('personal', 'address')"
-          ></textarea>
-          @if (showError('personal', 'address')) {
-            <span class="field-error">Address is required.</span>
-          }
+          </div>
+          <div class="field">
+            <label for="doc-age">Age</label>
+            <input
+              id="doc-age"
+              type="number"
+              formControlName="age"
+              [class.invalid]="showError('personal', 'age')"
+            />
+            @if (showError('personal', 'age')) {
+              <span class="field-error">Enter a valid age (22–90).</span>
+            }
+          </div>
+          <div class="field">
+            <label for="doc-gender">Gender</label>
+            <select id="doc-gender" formControlName="gender">
+              @for (option of genderOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="doc-contact">Contact</label>
+            <input
+              id="doc-contact"
+              formControlName="contact"
+              placeholder="+1 555-000-0000"
+              [class.invalid]="showError('personal', 'contact')"
+            />
+            @if (showError('personal', 'contact')) {
+              <span class="field-error">Contact is required.</span>
+            }
+          </div>
+          <div class="field full-width">
+            <label for="doc-address">Address</label>
+            <textarea
+              id="doc-address"
+              rows="2"
+              formControlName="address"
+              placeholder="Street, city, state, postal code"
+              [class.invalid]="showError('personal', 'address')"
+            ></textarea>
+            @if (showError('personal', 'address')) {
+              <span class="field-error">Address is required.</span>
+            }
+          </div>
         </div>
       </div>
     </section>
 
     <section class="profile-section" formGroupName="educational">
-      <h2>Educational Information</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label for="doc-degree">Degree</label>
-          <input id="doc-degree" formControlName="degree" [class.invalid]="showError('educational', 'degree')" />
-          @if (showError('educational', 'degree')) {
-            <span class="field-error">Degree is required.</span>
-          }
+      <header class="section-header">
+        <span class="section-icon" data-section="educational" aria-hidden="true"></span>
+        <div class="section-heading">
+          <h2>Educational Information</h2>
+          <p>Qualifications and professional experience</p>
         </div>
-        <div class="field">
-          <label for="doc-college">College</label>
-          <input
-            id="doc-college"
-            formControlName="college"
-            [class.invalid]="showError('educational', 'college')"
-          />
-          @if (showError('educational', 'college')) {
-            <span class="field-error">College is required.</span>
-          }
-        </div>
-        <div class="field">
-          <label for="doc-year">Year</label>
-          <input
-            id="doc-year"
-            type="number"
-            formControlName="year"
-            [class.invalid]="showError('educational', 'year')"
-          />
-          @if (showError('educational', 'year')) {
-            <span class="field-error">Enter a valid graduation year.</span>
-          }
-        </div>
-        <div class="field">
-          <label for="doc-cert">Certification</label>
-          <input
-            id="doc-cert"
-            formControlName="certification"
-            [class.invalid]="showError('educational', 'certification')"
-          />
-          @if (showError('educational', 'certification')) {
-            <span class="field-error">Certification is required.</span>
-          }
-        </div>
-        <div class="field full-width">
-          <label for="doc-exp">Experience</label>
-          <input
-            id="doc-exp"
-            formControlName="experience"
-            placeholder="e.g. 10 years"
-            [class.invalid]="showError('educational', 'experience')"
-          />
-          @if (showError('educational', 'experience')) {
-            <span class="field-error">Experience is required.</span>
-          }
+      </header>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="doc-degree">Degree</label>
+            <input id="doc-degree" formControlName="degree" [class.invalid]="showError('educational', 'degree')" />
+            @if (showError('educational', 'degree')) {
+              <span class="field-error">Degree is required.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="doc-college">College</label>
+            <input
+              id="doc-college"
+              formControlName="college"
+              [class.invalid]="showError('educational', 'college')"
+            />
+            @if (showError('educational', 'college')) {
+              <span class="field-error">College is required.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="doc-year">Year</label>
+            <input
+              id="doc-year"
+              type="number"
+              formControlName="year"
+              [class.invalid]="showError('educational', 'year')"
+            />
+            @if (showError('educational', 'year')) {
+              <span class="field-error">Enter a valid graduation year.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="doc-cert">Certification</label>
+            <input
+              id="doc-cert"
+              formControlName="certification"
+              [class.invalid]="showError('educational', 'certification')"
+            />
+            @if (showError('educational', 'certification')) {
+              <span class="field-error">Certification is required.</span>
+            }
+          </div>
+          <div class="field full-width">
+            <label for="doc-exp">Experience</label>
+            <input
+              id="doc-exp"
+              formControlName="experience"
+              placeholder="e.g. 10 years"
+              [class.invalid]="showError('educational', 'experience')"
+            />
+            @if (showError('educational', 'experience')) {
+              <span class="field-error">Experience is required.</span>
+            }
+          </div>
         </div>
       </div>
     </section>
 
     <section class="profile-section" formGroupName="clinic">
-      <h2>Clinic Information</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label for="doc-clinic-name">Clinic Name</label>
-          <input
-            id="doc-clinic-name"
-            formControlName="clinicName"
-            [class.invalid]="showError('clinic', 'clinicName')"
-          />
-          @if (showError('clinic', 'clinicName')) {
-            <span class="field-error">Clinic name is required.</span>
-          }
+      <header class="section-header">
+        <span class="section-icon" data-section="clinic" aria-hidden="true"></span>
+        <div class="section-heading">
+          <h2>Clinic Information</h2>
+          <p>Practice location and consultation fees</p>
         </div>
-        <div class="field">
-          <label for="doc-area">Area</label>
-          <input id="doc-area" formControlName="area" [class.invalid]="showError('clinic', 'area')" />
-          @if (showError('clinic', 'area')) {
-            <span class="field-error">Area is required.</span>
-          }
-        </div>
-        <div class="field">
-          <label for="doc-fees">Fees</label>
-          <input
-            id="doc-fees"
-            type="number"
-            formControlName="fees"
-            [class.invalid]="showError('clinic', 'fees')"
-          />
-          @if (showError('clinic', 'fees')) {
-            <span class="field-error">Enter a valid fee amount.</span>
-          }
-        </div>
-        <div class="field">
-          <label for="doc-clinic-contact">Contact</label>
-          <input
-            id="doc-clinic-contact"
-            formControlName="contact"
-            [class.invalid]="showError('clinic', 'contact')"
-          />
-          @if (showError('clinic', 'contact')) {
-            <span class="field-error">Clinic contact is required.</span>
-          }
-        </div>
-      </div>
-    </section>
-
-    <section class="profile-section">
-      <h2>Speciality Information</h2>
-      <div class="checkbox-grid">
-        @for (speciality of specialityOptions; track speciality) {
-          <label class="checkbox-item">
+      </header>
+      <div class="section-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="doc-clinic-name">Clinic Name</label>
             <input
-              type="checkbox"
-              [checked]="isSpecialitySelected(speciality)"
-              (change)="toggleSpeciality(speciality, $any($event.target).checked)"
+              id="doc-clinic-name"
+              formControlName="clinicName"
+              [class.invalid]="showError('clinic', 'clinicName')"
             />
-            <span>{{ speciality }}</span>
-          </label>
-        }
+            @if (showError('clinic', 'clinicName')) {
+              <span class="field-error">Clinic name is required.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="doc-area">Area</label>
+            <input id="doc-area" formControlName="area" [class.invalid]="showError('clinic', 'area')" />
+            @if (showError('clinic', 'area')) {
+              <span class="field-error">Area is required.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="doc-fees">Fees ($)</label>
+            <input
+              id="doc-fees"
+              type="number"
+              formControlName="fees"
+              [class.invalid]="showError('clinic', 'fees')"
+            />
+            @if (showError('clinic', 'fees')) {
+              <span class="field-error">Enter a valid fee amount.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="doc-clinic-contact">Contact</label>
+            <input
+              id="doc-clinic-contact"
+              formControlName="contact"
+              [class.invalid]="showError('clinic', 'contact')"
+            />
+            @if (showError('clinic', 'contact')) {
+              <span class="field-error">Clinic contact is required.</span>
+            }
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="profile-section">
-      <h2>Availability Information</h2>
-      <div class="availability-list" formArrayName="availability">
-        @for (slot of availabilityControls; track $index; let i = $index) {
-          <div class="availability-row" [formGroupName]="i">
-            <div class="field">
-              <label [for]="'day-' + i">Day</label>
-              <select [id]="'day-' + i" formControlName="day">
-                @for (day of weekDayOptions; track day.value) {
-                  <option [value]="day.value">{{ day.label }}</option>
-                }
-              </select>
-            </div>
-            <div class="field">
-              <label [for]="'time-' + i">Available Time</label>
+      <header class="section-header">
+        <span class="section-icon" data-section="speciality" aria-hidden="true"></span>
+        <div class="section-heading">
+          <h2>Speciality Information</h2>
+          <p>Select all areas of practice</p>
+        </div>
+      </header>
+      <div class="section-body">
+        <div class="speciality-grid">
+          @for (speciality of specialityOptions; track speciality) {
+            <label class="speciality-chip">
               <input
-                [id]="'time-' + i"
-                formControlName="availableTime"
-                placeholder="e.g. 09:00 - 17:00"
-                [class.invalid]="showAvailabilityError(i, 'availableTime')"
+                type="checkbox"
+                [checked]="isSpecialitySelected(speciality)"
+                (change)="toggleSpeciality(speciality, $any($event.target).checked)"
               />
-              @if (showAvailabilityError(i, 'availableTime')) {
-                <span class="field-error">Available time is required.</span>
-              }
-            </div>
-            <button type="button" class="btn-text danger" (click)="removeAvailability(i)">Remove</button>
-          </div>
-        }
+              <span>{{ speciality }}</span>
+            </label>
+          }
+        </div>
       </div>
-      <button type="button" class="btn-text" (click)="addAvailability()">+ Add availability slot</button>
     </section>
 
-    <div class="form-actions">
-      <button class="btn-primary" type="submit">Save profile</button>
+    <section class="profile-section">
+      <header class="section-header">
+        <span class="section-icon" data-section="availability" aria-hidden="true"></span>
+        <div class="section-heading">
+          <h2>Availability Information</h2>
+          <p>Weekly schedule for appointment booking</p>
+        </div>
+      </header>
+      <div class="section-body">
+        <div class="availability-toolbar">
+          <p>Define time slots patients can book for each day.</p>
+          <button type="button" class="btn-secondary" (click)="addAvailability()">
+            + Add slot
+          </button>
+        </div>
+        <div class="availability-list" formArrayName="availability">
+          @for (slot of availabilityControls; track $index; let i = $index) {
+            <div class="availability-row" [formGroupName]="i">
+              <div class="field">
+                <label [for]="'day-' + i">Day</label>
+                <select [id]="'day-' + i" formControlName="day">
+                  @for (day of weekDayOptions; track day.value) {
+                    <option [value]="day.value">{{ day.label }}</option>
+                  }
+                </select>
+              </div>
+              <div class="field">
+                <label [for]="'time-' + i">Available Time</label>
+                <input
+                  [id]="'time-' + i"
+                  formControlName="availableTime"
+                  placeholder="e.g. 09:00 - 17:00"
+                  [class.invalid]="showAvailabilityError(i, 'availableTime')"
+                />
+                @if (showAvailabilityError(i, 'availableTime')) {
+                  <span class="field-error">Available time is required.</span>
+                }
+              </div>
+              <button type="button" class="btn-icon" (click)="removeAvailability(i)">Remove</button>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <div class="form-sticky-bar">
+      <p class="form-sticky-hint">All changes are stored securely in your profile.</p>
+      <button class="btn-primary" type="submit">Save changes</button>
     </div>
   </form>
 </app-profile-shell>
