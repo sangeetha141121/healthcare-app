@@ -1,0 +1,154 @@
+<app-appointment-page-shell
+  badge="Patient"
+  title="Book appointment"
+  subtitle="Complete the guided 3-step workflow to schedule your visit."
+  homeLink="/patient/home"
+  breadcrumbCurrent="Book appointment"
+  actionLink="/patient/appointments"
+  actionLabel="View my appointments"
+>
+  @if (notification(); as msg) {
+    <div class="notification-banner" role="status">{{ msg }}</div>
+  } @else {
+    <ol class="booking-stepper" aria-label="Booking progress">
+      <li [class]="stepClass(1)">
+        <span class="step-index">1</span>
+        <span>Speciality &amp; doctor</span>
+      </li>
+      <li [class]="stepClass(2)">
+        <span class="step-index">2</span>
+        <span>Availability</span>
+      </li>
+      <li [class]="stepClass(3)">
+        <span class="step-index">3</span>
+        <span>Confirm</span>
+      </li>
+    </ol>
+
+    @if (step() === 1) {
+      <section class="appt-panel" aria-labelledby="step1-speciality">
+        <h2 id="step1-speciality">Step 1 — Select speciality</h2>
+        <p>Choose the department that best matches your care needs.</p>
+        <div class="select-grid">
+          @for (name of specialities; track name) {
+            <button
+              type="button"
+              class="select-card"
+              [class.select-card--selected]="selectedSpeciality() === name"
+              (click)="selectSpeciality(name)"
+            >
+              <h3>{{ specialityIcon(name) }} {{ name }}</h3>
+              <p>View available doctors</p>
+            </button>
+          }
+        </div>
+      </section>
+
+      @if (selectedSpeciality()) {
+        <section class="appt-panel" aria-labelledby="step1-doctor">
+          <h2 id="step1-doctor">Choose doctor</h2>
+          <p>Doctors practising in {{ selectedSpeciality() }}.</p>
+          @if (doctors().length === 0) {
+            <p class="empty-state">No doctors available for this speciality.</p>
+          } @else {
+            <div class="doctor-select-list">
+              @for (doctor of doctors(); track doctor.id) {
+                <button
+                  type="button"
+                  class="doctor-select-card"
+                  [class.doctor-select-card--selected]="selectedDoctor()?.id === doctor.id"
+                  (click)="selectDoctor(doctor)"
+                >
+                  <div>
+                    <h3>{{ doctor.name }}</h3>
+                    <p>{{ doctor.area }} · ★ {{ doctor.rating }}</p>
+                  </div>
+                  <div class="doctor-select-meta">
+                    <p class="fee">${{ doctor.fees }}</p>
+                  </div>
+                </button>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+
+    @if (step() === 2 && selectedDoctor(); as doctor) {
+      <section class="appt-panel" aria-labelledby="step2-slots">
+        <h2 id="step2-slots">Step 2 — Doctor availability</h2>
+        <p>Select a slot with {{ doctor.name }}.</p>
+        @if (slots().length === 0) {
+          <p class="empty-state">No slots available. Try another doctor.</p>
+        } @else {
+          <div class="slot-grid">
+            @for (slot of slots(); track slot.slotId) {
+              <button
+                type="button"
+                class="slot-card"
+                [class.slot-card--selected]="selectedSlot()?.slotId === slot.slotId"
+                (click)="selectSlot(slot)"
+              >
+                <p class="day">{{ slot.dayLabel }}</p>
+                <p class="time">{{ slot.timeSlot }}</p>
+                <p class="date">{{ slot.dateLabel }}</p>
+              </button>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (step() === 3 && selectedDoctor(); as doctor) {
+      @if (selectedSlot(); as slot) {
+        <section class="appt-panel" aria-labelledby="step3-confirm">
+          <h2 id="step3-confirm">Step 3 — Schedule appointment</h2>
+          <p>Review details and confirm your booking.</p>
+
+          <dl class="confirm-summary">
+            <div class="summary-row">
+              <dt>Speciality</dt>
+              <dd>{{ selectedSpeciality() }}</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Doctor</dt>
+              <dd>{{ doctor.name }}</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Date</dt>
+              <dd>{{ slot.dateLabel }}</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Time</dt>
+              <dd>{{ slot.timeSlot }}</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Consultation fee</dt>
+              <dd>${{ doctor.fees }}</dd>
+            </div>
+          </dl>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn-secondary" (click)="prevStep()">Back</button>
+            <button type="button" class="btn-primary" (click)="confirmBooking()">
+              Confirm &amp; schedule
+            </button>
+          </div>
+        </section>
+      }
+    }
+
+    @if (step() < 3 && !notification()) {
+      <div class="wizard-actions">
+        <button type="button" class="btn-secondary" [disabled]="step() === 1" (click)="prevStep()">
+          Back
+        </button>
+        @if (step() < 3) {
+          <button type="button" class="btn-primary" [disabled]="!canProceed()" (click)="nextStep()">
+            Continue
+          </button>
+        }
+      </div>
+    }
+  }
+</app-appointment-page-shell>

@@ -37,14 +37,13 @@
     </section>
 
     <aside class="action-grid" aria-label="Quick actions">
-      <div class="action-card action-card--disabled" role="group" aria-disabled="true">
+      <a class="action-card" routerLink="/patient/appointments/book">
         <span class="action-icon action-icon--book" aria-hidden="true">BK</span>
         <div class="action-text">
           <h3>Book appointment</h3>
           <p>3-step guided booking workflow</p>
         </div>
-        <span class="action-tag">Soon</span>
-      </div>
+      </a>
       <a class="action-card" routerLink="/patient/profile">
         <span class="action-icon action-icon--profile" aria-hidden="true">PR</span>
         <div class="action-text">
@@ -52,14 +51,13 @@
           <p>Update personal and medical records</p>
         </div>
       </a>
-      <div class="action-card action-card--disabled" role="group" aria-disabled="true">
+      <a class="action-card" routerLink="/patient/appointments">
         <span class="action-icon action-icon--list" aria-hidden="true">AL</span>
         <div class="action-text">
           <h3>My appointments</h3>
           <p>View and manage your bookings</p>
         </div>
-        <span class="action-tag">Soon</span>
-      </div>
+      </a>
     </aside>
   </div>
 
@@ -110,7 +108,7 @@
         <h2 id="my-appointments-heading">Your appointments</h2>
         <p>Upcoming and pending visits</p>
       </div>
-      <span class="panel-link">View all — coming soon</span>
+      <a class="panel-link" routerLink="/patient/appointments">View all</a>
     </header>
     <div class="panel-body">
       <table class="data-table">
@@ -138,7 +136,4 @@
     </div>
   </section>
 
-  <p class="coming-soon-banner">
-    The 3-step appointment booking flow will be available in the next release.
-  </p>
 </app-home-shell>

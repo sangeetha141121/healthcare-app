@@ -22,7 +22,7 @@
           <h2 id="appointments-heading">Appointment list</h2>
           <p>Upcoming and today's consultations</p>
         </div>
-        <span class="panel-link">View all — coming soon</span>
+        <a class="panel-link" routerLink="/doctor/appointments">View all</a>
       </header>
       <div class="panel-body">
         <table class="data-table">
@@ -68,14 +68,13 @@
         </div>
         <span class="action-tag">Soon</span>
       </div>
-      <div class="action-card action-card--disabled" role="group" aria-disabled="true">
+      <a class="action-card" routerLink="/doctor/appointments">
         <span class="action-icon action-icon--list" aria-hidden="true">AL</span>
         <div class="action-text">
           <h3>Full appointment list</h3>
           <p>Filter by date, status, or patient</p>
         </div>
-        <span class="action-tag">Soon</span>
-      </div>
+      </a>
     </aside>
   </div>
 
@@ -85,7 +84,7 @@
         <h2 id="patients-heading">Patient details</h2>
         <p>Recently seen patients in your panel</p>
       </div>
-      <span class="panel-link">View all patients — coming soon</span>
+      <span class="panel-link">Patient registry — coming soon</span>
     </header>
     <div class="panel-body">
       <table class="data-table">
@@ -109,8 +108,4 @@
     </div>
   </section>
 
-  <p class="coming-soon-banner">
-    Appointment list and schedule management modules will connect to the booking workflow in a
-    future release.
-  </p>
 </app-home-shell>

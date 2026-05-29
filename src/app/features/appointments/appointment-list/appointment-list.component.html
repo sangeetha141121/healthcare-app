@@ -1,0 +1,107 @@
+@let config = pageConfig();
+
+<app-appointment-page-shell
+  [badge]="config.badge"
+  [title]="config.title"
+  [subtitle]="config.subtitle"
+  [homeLink]="config.homeLink"
+  [breadcrumbCurrent]="config.breadcrumb"
+  [actionLink]="config.bookLink"
+  [actionLabel]="config.bookLabel"
+>
+  @if (showBookedBanner()) {
+    <div class="notification-banner" role="status">
+      Your appointment was scheduled successfully. Details appear in the list below.
+    </div>
+  }
+
+  <div class="list-toolbar">
+    <div class="filter-field">
+      <label for="status-filter">Status</label>
+      <select id="status-filter" (change)="onStatusFilter($event)">
+        @for (opt of statusOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-field" style="flex: 2">
+      <label for="appt-search">Search</label>
+      <input
+        id="appt-search"
+        type="search"
+        placeholder="Patient, doctor, or speciality"
+        (input)="onSearch($event)"
+      />
+    </div>
+  </div>
+
+  <p class="list-count">{{ appointments().length }} appointment(s)</p>
+
+  <section class="panel">
+    <div class="panel-body">
+      @if (appointments().length === 0) {
+        <p class="empty-state">
+          No appointments found.
+          @if (listRole() === 'patient') {
+            <a routerLink="/patient/appointments/book"> Book your first appointment</a>
+          }
+        </p>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              @if (listRole() === 'admin' || listRole() === 'doctor') {
+                <th scope="col">Patient</th>
+              }
+              @if (listRole() === 'admin' || listRole() === 'patient') {
+                <th scope="col">Doctor</th>
+              }
+              <th scope="col">Speciality</th>
+              <th scope="col">Date</th>
+              <th scope="col">Time</th>
+              @if (listRole() === 'admin') {
+                <th scope="col">Fee</th>
+              }
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of appointments(); track item.id) {
+              <tr>
+                @if (listRole() === 'admin' || listRole() === 'doctor') {
+                  <td><strong>{{ item.patientName }}</strong></td>
+                }
+                @if (listRole() === 'admin' || listRole() === 'patient') {
+                  <td><strong>{{ item.doctorName }}</strong></td>
+                }
+                <td>{{ item.speciality }}</td>
+                <td>{{ formatDate(item.scheduledDate) }}</td>
+                <td>{{ item.timeSlot }}</td>
+                @if (listRole() === 'admin') {
+                  <td>${{ item.fees }}</td>
+                }
+                <td>
+                  @if (canUpdateStatus()) {
+                    <select
+                      class="status-select"
+                      [value]="item.status"
+                      (change)="onStatusChange(item, $event)"
+                    >
+                      @for (opt of statusOptions; track opt.value) {
+                        @if (opt.value !== 'all') {
+                          <option [value]="opt.value">{{ opt.label }}</option>
+                        }
+                      }
+                    </select>
+                  } @else {
+                    <span [class]="statusClass(item.status)">{{ item.status }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </section>
+</app-appointment-page-shell>

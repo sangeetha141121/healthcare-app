@@ -1,11 +1,14 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
+import { AppointmentStatus } from '../../core/appointment/models/appointment.model';
+import { AppointmentStorageService } from '../../core/appointment/services/appointment-storage.service';
 import { AuthService } from '../../core/auth/services/auth.service';
 import { HomeShellComponent } from './home-shell.component';
 
 @Component({
   selector: 'app-admin-home',
-  imports: [HomeShellComponent],
+  imports: [HomeShellComponent, RouterLink],
   template: `
     <app-home-shell
       badge="Admin"
@@ -16,33 +19,37 @@ import { HomeShellComponent } from './home-shell.component';
       <section class="stats-grid" aria-label="Key metrics">
         <article class="stat-card stat-card--primary">
           <p class="stat-label">Total Appointments</p>
-          <p class="stat-value">248</p>
+          <p class="stat-value">{{ totalAppointments() }}</p>
           <p class="stat-hint">Across all facilities</p>
         </article>
         <article class="stat-card stat-card--warning">
           <p class="stat-label">Pending Review</p>
-          <p class="stat-value">12</p>
+          <p class="stat-value">{{ pendingCount() }}</p>
           <p class="stat-hint">Requires admin action</p>
         </article>
         <article class="stat-card stat-card--neutral">
-          <p class="stat-label">Active Users</p>
-          <p class="stat-value">86</p>
-          <p class="stat-hint">Doctors and patients</p>
+          <p class="stat-label">Confirmed</p>
+          <p class="stat-value">{{ confirmedCount() }}</p>
+          <p class="stat-hint">Active bookings</p>
         </article>
       </section>
 
       <section class="panel">
         <header class="panel-header">
           <div>
-            <h2>Administration</h2>
-            <p>Full appointment list and role-based views coming soon</p>
+            <h2>Appointment list</h2>
+            <p>View all appointments across doctors and patients</p>
           </div>
+          <a class="panel-link" routerLink="/admin/appointments">View all</a>
         </header>
         <div class="panel-body panel-body--padded">
-          <p class="coming-soon-banner" style="margin-top: 0">
-            Manage all appointments across doctors and patients. Admin modules will be added in
-            upcoming steps.
-          </p>
+          <a class="action-card" routerLink="/admin/appointments" style="text-decoration: none">
+            <span class="action-icon action-icon--list" aria-hidden="true">AL</span>
+            <div class="action-text">
+              <h3>All appointments</h3>
+              <p>Filter by status, patient, doctor, or speciality</p>
+            </div>
+          </a>
         </div>
       </section>
     </app-home-shell>
@@ -51,6 +58,20 @@ import { HomeShellComponent } from './home-shell.component';
 })
 export class AdminHomeComponent {
   private readonly auth = inject(AuthService);
+  private readonly appointments = inject(AppointmentStorageService);
 
   protected readonly username = () => this.auth.session()?.username ?? '';
+
+  protected totalAppointments(): number {
+    return this.appointments.getAll().length;
+  }
+
+  protected pendingCount(): number {
+    return this.appointments.getAll().filter((a) => a.status === AppointmentStatus.Pending).length;
+  }
+
+  protected confirmedCount(): number {
+    return this.appointments.getAll().filter((a) => a.status === AppointmentStatus.Confirmed)
+      .length;
+  }
 }

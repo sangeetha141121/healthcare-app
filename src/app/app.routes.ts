@@ -19,6 +19,14 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard([UserRole.Admin])],
   },
   {
+    path: 'admin/appointments',
+    loadComponent: () =>
+      import('./features/appointments/appointment-list/appointment-list.component').then(
+        (m) => m.AppointmentListComponent,
+      ),
+    canActivate: [authGuard, roleGuard([UserRole.Admin])],
+  },
+  {
     path: 'doctor/home',
     loadComponent: () =>
       import('./features/home/doctor-home.component').then((m) => m.DoctorHomeComponent),
@@ -33,6 +41,14 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard([UserRole.Doctor])],
   },
   {
+    path: 'doctor/appointments',
+    loadComponent: () =>
+      import('./features/appointments/appointment-list/appointment-list.component').then(
+        (m) => m.AppointmentListComponent,
+      ),
+    canActivate: [authGuard, roleGuard([UserRole.Doctor])],
+  },
+  {
     path: 'patient/home',
     loadComponent: () =>
       import('./features/home/patient-home.component').then((m) => m.PatientHomeComponent),
@@ -43,6 +59,22 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/profile/patient-profile/patient-profile.component').then(
         (m) => m.PatientProfileComponent,
+      ),
+    canActivate: [authGuard, roleGuard([UserRole.Patient])],
+  },
+  {
+    path: 'patient/appointments/book',
+    loadComponent: () =>
+      import('./features/appointments/appointment-book/appointment-book.component').then(
+        (m) => m.AppointmentBookComponent,
+      ),
+    canActivate: [authGuard, roleGuard([UserRole.Patient])],
+  },
+  {
+    path: 'patient/appointments',
+    loadComponent: () =>
+      import('./features/appointments/appointment-list/appointment-list.component').then(
+        (m) => m.AppointmentListComponent,
       ),
     canActivate: [authGuard, roleGuard([UserRole.Patient])],
   },
