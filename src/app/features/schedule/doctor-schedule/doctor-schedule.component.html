@@ -1,0 +1,157 @@
+<app-appointment-page-shell
+  badge="Doctor"
+  title="Schedule management"
+  subtitle="View your calendar, block unavailable slots, and manage recurring availability."
+  homeLink="/doctor/home"
+  breadcrumbCurrent="Schedule"
+  actionLink="/doctor/profile"
+  actionLabel="Edit recurring hours"
+>
+  @if (saveMessage(); as message) {
+    <div
+      class="notification-banner"
+      [class.profile-alert--error]="message.includes('Select')"
+      role="status"
+    >
+      {{ message }}
+    </div>
+  }
+
+  <section class="schedule-legend panel panel-body--padded" aria-label="Legend">
+    <span class="legend-item"><span class="legend-dot legend-dot--availability"></span> Open</span>
+    <span class="legend-item"><span class="legend-dot legend-dot--appointment"></span> Booked</span>
+    <span class="legend-item"><span class="legend-dot legend-dot--blocked"></span> Blocked</span>
+  </section>
+
+  <section class="panel" aria-labelledby="calendar-heading">
+    <header class="panel-header">
+      <div>
+        <h2 id="calendar-heading">7-day calendar</h2>
+        <p>Upcoming week at a glance</p>
+      </div>
+    </header>
+    <div class="panel-body panel-body--padded">
+      <div class="calendar-grid">
+        @for (day of calendarDays(); track day.date) {
+          <article class="calendar-day" [class.calendar-day--today]="day.isToday">
+            <header class="calendar-day-header">
+              <span class="calendar-weekday">{{ day.weekday }}</span>
+              <span class="calendar-date">{{ day.displayDate }}</span>
+            </header>
+            @if (day.entries.length === 0) {
+              <p class="calendar-empty">No slots configured</p>
+            } @else {
+              <ul class="calendar-entries">
+                @for (entry of day.entries; track $index) {
+                  <li [class]="entryClass(entry.type)">
+                    <span class="calendar-entry-title">{{ entry.title }}</span>
+                    <span class="calendar-entry-detail">{{ entry.detail }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="schedule-grid">
+    <section class="panel" aria-labelledby="block-form-heading">
+      <header class="panel-header">
+        <div>
+          <h2 id="block-form-heading">Block slots</h2>
+          <p>Prevent new bookings for specific times</p>
+        </div>
+      </header>
+      <div class="panel-body panel-body--padded">
+        <form class="block-form" [formGroup]="blockForm" (ngSubmit)="addBlock()">
+          <div class="block-form-grid">
+            <div class="filter-field">
+              <label for="block-date">Date</label>
+              <input id="block-date" type="date" formControlName="date" />
+            </div>
+            <div class="filter-field">
+              <label for="block-type">Block type</label>
+              <select id="block-type" formControlName="blockType">
+                <option value="slot">Specific time slot</option>
+                <option value="day">Entire day</option>
+              </select>
+            </div>
+            @if (showSlotField()) {
+              <div class="filter-field">
+                <label for="block-slot">Time slot</label>
+                <select id="block-slot" formControlName="timeSlot">
+                  <option value="">Select slot</option>
+                  @for (slot of slotOptions(); track slot) {
+                    <option [value]="slot">{{ slot }}</option>
+                  }
+                </select>
+              </div>
+            }
+            <div class="filter-field full-width">
+              <label for="block-reason">Reason</label>
+              <input
+                id="block-reason"
+                type="text"
+                formControlName="reason"
+                placeholder="e.g. Conference, personal leave"
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Add block</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="blocked-list-heading">
+      <header class="panel-header">
+        <div>
+          <h2 id="blocked-list-heading">Blocked slots</h2>
+          <p>{{ blockedSlots().length }} active block(s)</p>
+        </div>
+      </header>
+      <div class="panel-body panel-body--padded">
+        @if (blockedSlots().length === 0) {
+          <p class="empty-state">No blocked slots. Add a block when you are unavailable.</p>
+        } @else {
+          <ul class="blocked-list">
+            @for (slot of blockedSlots(); track slot.id) {
+              <li class="blocked-item">
+                <div>
+                  <p class="blocked-item-title">{{ blockLabel(slot) }}</p>
+                  <p class="blocked-item-reason">{{ slot.reason }}</p>
+                </div>
+                <button type="button" class="btn-icon" (click)="removeBlock(slot)">Remove</button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="recurring-heading">
+    <header class="panel-header">
+      <div>
+        <h2 id="recurring-heading">Recurring availability</h2>
+        <p>Weekly hours patients can book from</p>
+      </div>
+      <a class="panel-link" routerLink="/doctor/profile">Edit in profile</a>
+    </header>
+    <div class="panel-body panel-body--padded">
+      @if (recurringAvailability().length === 0) {
+        <p class="empty-state">
+          No recurring hours set.
+          <a routerLink="/doctor/profile"> Add availability in your profile</a>
+        </p>
+      } @else {
+        <ul class="recurring-list">
+          @for (entry of recurringAvailability(); track entry.day) {
+            <li class="recurring-item">{{ recurringLabel(entry) }}</li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+</app-appointment-page-shell>

@@ -24,6 +24,34 @@ export function weekDayLabel(day: WeekDay): string {
   return WEEK_DAY_LABELS[day];
 }
 
+const JS_TO_WEEK_DAY: Record<number, WeekDay> = {
+  0: 'sun',
+  1: 'mon',
+  2: 'tue',
+  3: 'wed',
+  4: 'thu',
+  5: 'fri',
+  6: 'sat',
+};
+
+export function weekDayFromDate(date: Date): WeekDay {
+  return JS_TO_WEEK_DAY[date.getDay()];
+}
+
+export function getNextSevenDays(fromDate = new Date()): Date[] {
+  const start = new Date(fromDate);
+  start.setHours(0, 0, 0, 0);
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(start);
+    day.setDate(start.getDate() + index);
+    return day;
+  });
+}
+
+export function formatShortWeekday(date: Date): string {
+  return date.toLocaleDateString('en-US', { weekday: 'short' });
+}
+
 export function getNextDateForWeekDay(day: WeekDay, fromDate = new Date()): Date {
   const target = WEEK_DAY_TO_JS[day];
   const result = new Date(fromDate);

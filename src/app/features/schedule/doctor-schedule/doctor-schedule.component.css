@@ -1,0 +1,221 @@
+.schedule-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+}
+
+.legend-dot--availability {
+  background: var(--brand-primary);
+}
+
+.legend-dot--appointment {
+  background: var(--brand-secondary);
+}
+
+.legend-dot--blocked {
+  background: #dc2626;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+
+.calendar-day {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.calendar-day--today {
+  border-color: var(--brand-primary);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+}
+
+.calendar-day-header {
+  padding: 0.75rem;
+  background: linear-gradient(180deg, var(--surface-subtle) 0%, var(--surface) 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.calendar-weekday {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.calendar-date {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.calendar-empty {
+  margin: 0;
+  padding: 1rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.calendar-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.calendar-entry {
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  border-left: 3px solid transparent;
+}
+
+.calendar-entry--availability {
+  background: var(--brand-subtle);
+  border-left-color: var(--brand-primary);
+}
+
+.calendar-entry--appointment {
+  background: #eff6ff;
+  border-left-color: var(--brand-secondary);
+}
+
+.calendar-entry--blocked {
+  background: var(--error-bg);
+  border-left-color: #dc2626;
+}
+
+.calendar-entry-title {
+  display: block;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.calendar-entry-detail {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--text-muted);
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.block-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.block-form-grid .full-width {
+  grid-column: 1 / -1;
+}
+
+.block-form .btn-primary {
+  width: 100%;
+}
+
+.blocked-list,
+.recurring-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.blocked-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.blocked-item-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.blocked-item-reason {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.recurring-item {
+  padding: 0.65rem 0.875rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+a.panel-link {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+a.panel-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .schedule-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .block-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .blocked-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

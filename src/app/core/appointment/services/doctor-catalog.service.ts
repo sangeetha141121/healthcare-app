@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
+import { ScheduleStorageService } from '../../schedule/services/schedule-storage.service';
 import { ProfileStorageService } from '../../profile/services/profile-storage.service';
 import type { DayAvailability } from '../../profile/models/doctor-profile.model';
 import {
@@ -18,6 +19,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class DoctorCatalogService {
   private readonly profileStorage = inject(ProfileStorageService);
+  private readonly scheduleStorage = inject(ScheduleStorageService);
 
   getDoctorsBySpeciality(speciality: string): BookableDoctor[] {
     return BOOKABLE_DOCTORS.filter((doctor) => doctor.specialities.includes(speciality));
@@ -56,6 +58,11 @@ export class DoctorCatalogService {
       }
     }
 
-    return slots.sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+    return slots
+      .filter(
+        (slot) =>
+          !this.scheduleStorage.isBlocked(doctor.userId, slot.scheduledDate, slot.timeSlot),
+      )
+      .sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
   }
 }
