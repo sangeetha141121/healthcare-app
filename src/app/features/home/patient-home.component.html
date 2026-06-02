@@ -62,7 +62,7 @@
       </header>
       <div class="panel-body panel-body--padded">
         <div class="speciality-grid">
-          @for (name of specialities; track name) {
+          @for (name of specialities(); track name) {
             <a
               class="speciality-card speciality-card--link"
               [class.speciality-card--selected]="selectedSpeciality() === name"

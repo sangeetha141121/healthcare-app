@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { ApiDataService } from '../../api/services/api-data.service';
 import type { DoctorProfile } from '../models/doctor-profile.model';
@@ -12,24 +13,26 @@ const PATIENT_KEY_PREFIX = 'healthcare_patient_profile_';
 export class ProfileStorageService {
   private readonly apiData = inject(ApiDataService);
 
-  getDoctorProfile(userId: string): DoctorProfile {
+  async getDoctorProfile(userId: string): Promise<DoctorProfile> {
     const stored = this.readJson<DoctorProfile>(`${DOCTOR_KEY_PREFIX}${userId}`);
     if (stored) {
       return stored;
     }
-    return this.apiData.getDoctorProfile(userId) ?? this.emptyDoctorProfile(userId);
+    const profiles = await firstValueFrom(this.apiData.loadDoctorProfiles());
+    return profiles[userId] ?? this.emptyDoctorProfile(userId);
   }
 
   saveDoctorProfile(profile: DoctorProfile): void {
     localStorage.setItem(`${DOCTOR_KEY_PREFIX}${profile.userId}`, JSON.stringify(profile));
   }
 
-  getPatientProfile(userId: string): PatientProfile {
+  async getPatientProfile(userId: string): Promise<PatientProfile> {
     const stored = this.readJson<PatientProfile>(`${PATIENT_KEY_PREFIX}${userId}`);
     if (stored) {
       return stored;
     }
-    return this.apiData.getPatientProfile(userId) ?? this.emptyPatientProfile(userId);
+    const profiles = await firstValueFrom(this.apiData.loadPatientProfiles());
+    return profiles[userId] ?? this.emptyPatientProfile(userId);
   }
 
   savePatientProfile(profile: PatientProfile): void {

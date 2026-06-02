@@ -46,16 +46,27 @@ export class DoctorHomeComponent implements OnInit {
   >([]);
 
   ngOnInit(): void {
+    void this.loadDashboard();
+  }
+
+  protected statusClass(status: string): string {
+    return `status-badge status-badge--${status.toLowerCase()}`;
+  }
+
+  private async loadDashboard(): Promise<void> {
     const session = this.auth.session();
     if (!session) {
       return;
     }
 
-    const all = this.appointments.getForDoctor(session.userId);
+    const [all, patients] = await Promise.all([
+      this.appointments.getForDoctor(session.userId),
+      this.registry.getRegistryForDoctor(session.userId),
+    ]);
+
     const todayIso = new Date().toISOString().slice(0, 10);
     const todayList = all.filter((a) => a.scheduledDate === todayIso);
     const pendingList = all.filter((a) => a.status === AppointmentStatus.Pending);
-    const patients = this.registry.getRegistryForDoctor(session.userId);
 
     this.stats.set({
       today: todayList.length,
@@ -66,9 +77,7 @@ export class DoctorHomeComponent implements OnInit {
           ? `${todayList.filter((a) => a.status === AppointmentStatus.Confirmed).length} confirmed today`
           : 'No appointments scheduled today',
       pendingHint:
-        pendingList.length > 0
-          ? 'Requires your review'
-          : 'All appointments confirmed',
+        pendingList.length > 0 ? 'Requires your review' : 'All appointments confirmed',
       patientsHint:
         patients.length > 0
           ? `${patients.length} patient(s) with visit history`
@@ -87,19 +96,12 @@ export class DoctorHomeComponent implements OnInit {
     );
 
     this.patientPreview.set(
-      this.registry
-        .getRegistryForDoctor(session.userId)
-        .slice(0, 4)
-        .map((p) => ({
-          patientId: p.patientId,
-          name: p.name,
-          contact: p.contact,
-          lastVisit: p.lastVisitLabel,
-        })),
+      patients.slice(0, 4).map((p) => ({
+        patientId: p.patientId,
+        name: p.name,
+        contact: p.contact,
+        lastVisit: p.lastVisitLabel,
+      })),
     );
-  }
-
-  protected statusClass(status: string): string {
-    return `status-badge status-badge--${status.toLowerCase()}`;
   }
 }

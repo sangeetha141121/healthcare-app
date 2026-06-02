@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { ApiDataService } from '../../api/services/api-data.service';
 import { ScheduleStorageService } from '../../schedule/services/schedule-storage.service';
@@ -19,23 +20,28 @@ export class DoctorCatalogService {
   private readonly profileStorage = inject(ProfileStorageService);
   private readonly scheduleStorage = inject(ScheduleStorageService);
 
-  getDoctorsBySpeciality(speciality: string): BookableDoctor[] {
-    return this.apiData.getDoctors().filter((doctor) => doctor.specialities.includes(speciality));
+  private doctorsPromise: Promise<BookableDoctor[]> | null = null;
+
+  async getDoctorsBySpeciality(speciality: string): Promise<BookableDoctor[]> {
+    const doctors = await this.loadDoctors();
+    return doctors.filter((doctor) => doctor.specialities.includes(speciality));
   }
 
-  getDoctorById(doctorId: string): BookableDoctor | undefined {
-    return this.apiData.getDoctors().find((d) => d.id === doctorId);
+  async getDoctorById(doctorId: string): Promise<BookableDoctor | undefined> {
+    const doctors = await this.loadDoctors();
+    return doctors.find((d) => d.id === doctorId);
   }
 
-  getAvailabilityForDoctor(doctor: BookableDoctor): DayAvailability[] {
+  async getAvailabilityForDoctor(doctor: BookableDoctor): Promise<DayAvailability[]> {
     if (doctor.userId === 'doctor-1') {
-      return this.profileStorage.getDoctorProfile(doctor.userId).availability;
+      return (await this.profileStorage.getDoctorProfile(doctor.userId)).availability;
     }
-    return [...this.apiData.getDoctorAvailability(doctor.userId)];
+    const availability = await firstValueFrom(this.apiData.loadDoctorAvailability());
+    return [...(availability[doctor.userId] ?? [])];
   }
 
-  getBookableSlots(doctor: BookableDoctor): BookableSlot[] {
-    const availability = this.getAvailabilityForDoctor(doctor);
+  async getBookableSlots(doctor: BookableDoctor): Promise<BookableSlot[]> {
+    const availability = await this.getAvailabilityForDoctor(doctor);
     const slots: BookableSlot[] = [];
 
     for (const entry of availability) {
@@ -56,11 +62,25 @@ export class DoctorCatalogService {
       }
     }
 
-    return slots
-      .filter(
-        (slot) =>
-          !this.scheduleStorage.isBlocked(doctor.userId, slot.scheduledDate, slot.timeSlot),
-      )
-      .sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+    const available: BookableSlot[] = [];
+    for (const slot of slots) {
+      const blocked = await this.scheduleStorage.isBlocked(
+        doctor.userId,
+        slot.scheduledDate,
+        slot.timeSlot,
+      );
+      if (!blocked) {
+        available.push(slot);
+      }
+    }
+
+    return available.sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+  }
+
+  private loadDoctors(): Promise<BookableDoctor[]> {
+    if (!this.doctorsPromise) {
+      this.doctorsPromise = firstValueFrom(this.apiData.loadDoctors());
+    }
+    return this.doctorsPromise;
   }
 }

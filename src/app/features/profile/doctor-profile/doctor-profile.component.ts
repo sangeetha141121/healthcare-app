@@ -60,14 +60,7 @@ export class DoctorProfileComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    const session = this.auth.session();
-    if (!session) {
-      void this.router.navigateByUrl('/login');
-      return;
-    }
-
-    const profile = this.profileStorage.getDoctorProfile(session.userId);
-    this.loadProfile(profile);
+    void this.loadProfile();
   }
 
   protected get availabilityControls(): FormGroup[] {
@@ -179,7 +172,18 @@ export class DoctorProfileComponent implements OnInit {
     });
   }
 
-  private loadProfile(profile: DoctorProfile): void {
+  private async loadProfile(): Promise<void> {
+    const session = this.auth.session();
+    if (!session) {
+      void this.router.navigateByUrl('/login');
+      return;
+    }
+
+    const profile = await this.profileStorage.getDoctorProfile(session.userId);
+    this.applyProfile(profile);
+  }
+
+  private applyProfile(profile: DoctorProfile): void {
     this.form.patchValue({
       personal: profile.personal,
       educational: profile.educational,

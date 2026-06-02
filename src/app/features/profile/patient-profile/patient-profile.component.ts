@@ -52,17 +52,7 @@ export class PatientProfileComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    const session = this.auth.session();
-    if (!session) {
-      void this.router.navigateByUrl('/login');
-      return;
-    }
-
-    const profile = this.profileStorage.getPatientProfile(session.userId);
-    this.form.patchValue({
-      personal: profile.personal,
-      medical: profile.medical,
-    });
+    void this.loadProfile();
   }
 
   protected save(): void {
@@ -105,5 +95,19 @@ export class PatientProfileComponent implements OnInit {
     const group = this.form.get(groupName) as FormGroup | null;
     const control = group?.get(field);
     return !!control && control.invalid && control.touched;
+  }
+
+  private async loadProfile(): Promise<void> {
+    const session = this.auth.session();
+    if (!session) {
+      void this.router.navigateByUrl('/login');
+      return;
+    }
+
+    const profile = await this.profileStorage.getPatientProfile(session.userId);
+    this.form.patchValue({
+      personal: profile.personal,
+      medical: profile.medical,
+    });
   }
 }

@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { ApiDataService } from '../../api/services/api-data.service';
 import { AppointmentStorageService } from '../../appointment/services/appointment-storage.service';
@@ -16,8 +17,8 @@ export class PatientRegistryService {
   private readonly appointments = inject(AppointmentStorageService);
   private readonly profiles = inject(ProfileStorageService);
 
-  getRegistryForDoctor(doctorUserId: string): RegistryPatient[] {
-    const doctorAppointments = this.appointments.getForDoctor(doctorUserId);
+  async getRegistryForDoctor(doctorUserId: string): Promise<RegistryPatient[]> {
+    const doctorAppointments = await this.appointments.getForDoctor(doctorUserId);
     const byPatient = new Map<string, Appointment[]>();
 
     for (const apt of doctorAppointments) {
@@ -33,7 +34,7 @@ export class PatientRegistryService {
         b.scheduledDate.localeCompare(a.scheduledDate),
       );
       const latest = sorted[0];
-      const profile = this.resolveProfile(patientId, latest.patientName);
+      const profile = await this.resolveProfile(patientId, latest.patientName);
 
       registry.push({
         patientId,
@@ -59,13 +60,19 @@ export class PatientRegistryService {
     return registry.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  private resolveProfile(patientId: string, displayName: string): PatientProfile {
+  private async resolveProfile(patientId: string, displayName: string): Promise<PatientProfile> {
     const stored = this.readStoredProfile(patientId);
     if (stored) {
       return stored;
     }
 
-    const profile = this.apiData.getPatientProfile(patientId) ?? this.profiles.getPatientProfile(patientId);
+    const profiles = await firstValueFrom(this.apiData.loadPatientProfiles());
+    const fallback = profiles[patientId];
+    if (fallback) {
+      return fallback;
+    }
+
+    const profile = await this.profiles.getPatientProfile(patientId);
     if (!profile.personal.name && displayName) {
       return { ...profile, personal: { ...profile.personal, name: displayName } };
     }

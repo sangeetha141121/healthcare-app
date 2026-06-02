@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { ApiDataService } from '../../api/services/api-data.service';
 import { AppointmentStatus, type Appointment } from '../models/appointment.model';
@@ -9,28 +10,30 @@ const STORAGE_KEY = 'healthcare_appointments';
 export class AppointmentStorageService {
   private readonly apiData = inject(ApiDataService);
   private seeded = false;
+  private seedPromise: Promise<void> | null = null;
 
-  getAll(): Appointment[] {
-    this.ensureSeeded();
+  async getAll(): Promise<Appointment[]> {
+    await this.ensureSeeded();
     return this.readAll();
   }
 
-  getForPatient(patientId: string): Appointment[] {
-    return this.getAll().filter((a) => a.patientId === patientId);
+  async getForPatient(patientId: string): Promise<Appointment[]> {
+    return (await this.getAll()).filter((a) => a.patientId === patientId);
   }
 
-  getForDoctor(doctorUserId: string): Appointment[] {
-    return this.getAll().filter((a) => a.doctorId === doctorUserId);
+  async getForDoctor(doctorUserId: string): Promise<Appointment[]> {
+    return (await this.getAll()).filter((a) => a.doctorId === doctorUserId);
   }
 
-  add(appointment: Appointment): void {
-    this.ensureSeeded();
+  async add(appointment: Appointment): Promise<void> {
+    await this.ensureSeeded();
     const all = this.readAll();
     all.push(appointment);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   }
 
-  updateStatus(id: string, status: Appointment['status']): void {
+  async updateStatus(id: string, status: Appointment['status']): Promise<void> {
+    await this.ensureSeeded();
     const all = this.readAll();
     const index = all.findIndex((a) => a.id === id);
     if (index === -1) {
@@ -40,14 +43,20 @@ export class AppointmentStorageService {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   }
 
-  private ensureSeeded(): void {
+  private async ensureSeeded(): Promise<void> {
     if (this.seeded) {
       return;
     }
-    if (!localStorage.getItem(STORAGE_KEY)) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...this.apiData.getAppointments()]));
+    if (!this.seedPromise) {
+      this.seedPromise = (async () => {
+        if (!localStorage.getItem(STORAGE_KEY)) {
+          const appointments = await firstValueFrom(this.apiData.loadAppointments());
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+        }
+        this.seeded = true;
+      })();
     }
-    this.seeded = true;
+    await this.seedPromise;
   }
 
   private readAll(): Appointment[] {
@@ -67,16 +76,16 @@ export class AppointmentStorageService {
     return `apt-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   }
 
-  createAppointment(
+  async createAppointment(
     input: Omit<Appointment, 'id' | 'createdAt' | 'status'> & { status?: Appointment['status'] },
-  ): Appointment {
+  ): Promise<Appointment> {
     const appointment: Appointment = {
       ...input,
       id: this.generateId(),
       status: input.status ?? AppointmentStatus.Confirmed,
       createdAt: new Date().toISOString(),
     };
-    this.add(appointment);
+    await this.add(appointment);
     return appointment;
   }
 }

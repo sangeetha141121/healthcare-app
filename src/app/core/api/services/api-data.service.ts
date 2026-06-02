@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom, forkJoin } from 'rxjs';
+import { map, Observable, shareReplay } from 'rxjs';
 
 import type { Appointment, BookableDoctor } from '../../appointment/models/appointment.model';
 import type { DayAvailability, DoctorProfile } from '../../profile/models/doctor-profile.model';
@@ -12,110 +12,59 @@ import type { ApiSpeciality, ApiUser, DoctorsDirectoryEntry } from '../models/ap
 @Injectable({ providedIn: 'root' })
 export class ApiDataService {
   private readonly http = inject(HttpClient);
+  private readonly loaders = new Map<string, Observable<unknown>>();
 
-  private loaded = false;
-  private loadPromise: Promise<void> | null = null;
-
-  private users: ApiUser[] = [];
-  private appointments: Appointment[] = [];
-  private doctors: BookableDoctor[] = [];
-  private doctorsDirectory: DoctorsDirectoryEntry[] = [];
-  private doctorAvailability: Record<string, DayAvailability[]> = {};
-  private doctorProfiles: Record<string, DoctorProfile> = {};
-  private patientProfiles: Record<string, PatientProfile> = {};
-  private specialities: ApiSpeciality[] = [];
-  private blockedSlotsSeed: Record<string, BlockedSlot[]> = {};
-
-  /** Preloads all JSON fixtures from public/api (APP_INITIALIZER). */
-  loadAll(): Promise<void> {
-    if (this.loaded) {
-      return Promise.resolve();
+  /** Fetches and caches a resource on first use; subsequent calls reuse the same response. */
+  private load<T>(key: string, url: string): Observable<T> {
+    if (!this.loaders.has(key)) {
+      this.loaders.set(key, this.http.get<T>(url).pipe(shareReplay(1)));
     }
-    if (this.loadPromise) {
-      return this.loadPromise;
-    }
-
-    this.loadPromise = firstValueFrom(
-      forkJoin({
-        users: this.http.get<ApiUser[]>(API_ENDPOINTS.users),
-        appointments: this.http.get<Appointment[]>(API_ENDPOINTS.appointments),
-        doctors: this.http.get<BookableDoctor[]>(API_ENDPOINTS.doctors),
-        doctorsDirectory: this.http.get<DoctorsDirectoryEntry[]>(API_ENDPOINTS.doctorsDirectory),
-        doctorAvailability: this.http.get<Record<string, DayAvailability[]>>(
-          API_ENDPOINTS.doctorAvailability,
-        ),
-        doctorProfiles: this.http.get<Record<string, DoctorProfile>>(API_ENDPOINTS.doctorProfiles),
-        patientProfiles: this.http.get<Record<string, PatientProfile>>(
-          API_ENDPOINTS.patientProfiles,
-        ),
-        specialities: this.http.get<ApiSpeciality[]>(API_ENDPOINTS.specialities),
-        blockedSlots: this.http.get<Record<string, BlockedSlot[]>>(API_ENDPOINTS.blockedSlots),
-      }),
-    ).then((data) => {
-      this.users = data.users;
-      this.appointments = data.appointments;
-      this.doctors = data.doctors;
-      this.doctorsDirectory = data.doctorsDirectory;
-      this.doctorAvailability = data.doctorAvailability;
-      this.doctorProfiles = data.doctorProfiles;
-      this.patientProfiles = data.patientProfiles;
-      this.specialities = data.specialities;
-      this.blockedSlotsSeed = data.blockedSlots;
-      this.loaded = true;
-    });
-
-    return this.loadPromise;
+    return this.loaders.get(key) as Observable<T>;
   }
 
-  isLoaded(): boolean {
-    return this.loaded;
+  loadUsers(): Observable<ApiUser[]> {
+    return this.load('users', API_ENDPOINTS.users);
   }
 
-  getUsers(): readonly ApiUser[] {
-    return this.users;
+  loadAppointments(): Observable<Appointment[]> {
+    return this.load('appointments', API_ENDPOINTS.appointments);
   }
 
-  getAppointments(): readonly Appointment[] {
-    return this.appointments;
+  loadDoctors(): Observable<BookableDoctor[]> {
+    return this.load('doctors', API_ENDPOINTS.doctors);
   }
 
-  getDoctors(): readonly BookableDoctor[] {
-    return this.doctors;
+  loadDoctorsDirectory(): Observable<DoctorsDirectoryEntry[]> {
+    return this.load('doctorsDirectory', API_ENDPOINTS.doctorsDirectory);
   }
 
-  getDoctorsDirectory(): readonly DoctorsDirectoryEntry[] {
-    return this.doctorsDirectory;
+  loadDoctorAvailability(): Observable<Record<string, DayAvailability[]>> {
+    return this.load('doctorAvailability', API_ENDPOINTS.doctorAvailability);
   }
 
-  getDoctorAvailability(userId: string): DayAvailability[] {
-    return this.doctorAvailability[userId] ?? [];
+  loadDoctorProfiles(): Observable<Record<string, DoctorProfile>> {
+    return this.load('doctorProfiles', API_ENDPOINTS.doctorProfiles);
   }
 
-  getDoctorProfile(userId: string): DoctorProfile | undefined {
-    return this.doctorProfiles[userId];
+  loadPatientProfiles(): Observable<Record<string, PatientProfile>> {
+    return this.load('patientProfiles', API_ENDPOINTS.patientProfiles);
   }
 
-  getPatientProfile(userId: string): PatientProfile | undefined {
-    return this.patientProfiles[userId];
+  loadSpecialities(): Observable<ApiSpeciality[]> {
+    return this.load('specialities', API_ENDPOINTS.specialities);
   }
 
-  getSpecialities(): readonly ApiSpeciality[] {
-    return this.specialities;
+  loadBlockedSlots(): Observable<Record<string, BlockedSlot[]>> {
+    return this.load('blockedSlots', API_ENDPOINTS.blockedSlots);
   }
 
-  getSpecialityNames(): readonly string[] {
-    return this.specialities.map((s) => s.name);
+  loadSpecialityNames(): Observable<string[]> {
+    return this.loadSpecialities().pipe(map((items) => items.map((s) => s.name)));
   }
 
-  getSpecialityIcon(name: string): string {
-    return this.specialities.find((s) => s.name === name)?.icon ?? 'SP';
-  }
-
-  getSpecialityIcons(): Record<string, string> {
-    return Object.fromEntries(this.specialities.map((s) => [s.name, s.icon]));
-  }
-
-  getBlockedSlotsSeed(): Record<string, BlockedSlot[]> {
-    return this.blockedSlotsSeed;
+  loadSpecialityIcons(): Observable<Record<string, string>> {
+    return this.loadSpecialities().pipe(
+      map((items) => Object.fromEntries(items.map((s) => [s.name, s.icon]))),
+    );
   }
 }

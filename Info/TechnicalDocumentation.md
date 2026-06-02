@@ -48,7 +48,7 @@ Strongly typed models and interfaces (e.g., [`appointment.model.ts`](src/app/cor
 Seed data is loaded over HTTP at application startup:
 
 *   **`public/api/`** — JSON fixtures served as static files (users, appointments, doctors, profiles, specialities, etc.).
-*   **`ApiDataService`** ([`src/app/core/api/services/api-data.service.ts`](../src/app/core/api/services/api-data.service.ts)) — preloads all fixtures via `HttpClient` in an `APP_INITIALIZER`.
+*   **`ApiDataService`** — lazy-loads JSON fixtures via `HttpClient` when each resource is first requested; caches responses for the session.
 *   **`api.config.ts`** — central API base URL; switch from `/api` (local JSON) to a Spring Boot URL when integrating the backend.
 
 User mutations (book appointment, save profile, block schedule slot) are persisted in browser storage until backend write endpoints are connected. See [RunningTheApplication.md](./RunningTheApplication.md) for local and backend setup.

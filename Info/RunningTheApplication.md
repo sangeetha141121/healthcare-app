@@ -52,7 +52,7 @@ Select the matching **role** on the login form before signing in.
 
 ### How data works locally
 
-1. **Startup** — `APP_INITIALIZER` calls `ApiDataService.loadAll()`, which fetches all files under `/api/*.json`.
+1. **Lazy loading** — each JSON file is fetched via `HttpClient` only when a feature first needs it (e.g. login loads `users.json`, appointment list loads `appointments.json`). Responses are cached in memory for the session.
 2. **Read-only seed data** — users, appointments, doctors, profiles, specialities, and availability come from `public/api/`.
 3. **User changes** — bookings, profile edits, and blocked schedule slots are persisted in the browser (`localStorage` / `sessionStorage`) until a real backend is wired in.
 

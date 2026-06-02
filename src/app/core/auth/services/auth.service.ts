@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { delay, map, Observable, of } from 'rxjs';
+import { delay, map, Observable } from 'rxjs';
 
 import { ApiDataService } from '../../api/services/api-data.service';
 import type { ApiUser } from '../../api/models/api.models';
@@ -17,13 +17,14 @@ export class AuthService {
 
   readonly session = this.sessionSignal.asReadonly();
 
-  getDemoAccounts(): readonly ApiUser[] {
-    return this.apiData.getUsers();
+  getDemoAccounts(): Observable<ApiUser[]> {
+    return this.apiData.loadUsers();
   }
 
   login(credentials: LoginCredentials): Observable<AuthResponse> {
-    return of(this.authenticate(credentials)).pipe(
+    return this.apiData.loadUsers().pipe(
       delay(400),
+      map((users) => this.authenticate(credentials, users)),
       map((response) => {
         if (response.success && response.session) {
           this.persistSession(response.session);
@@ -42,8 +43,8 @@ export class AuthService {
     return this.sessionSignal() !== null;
   }
 
-  private authenticate(credentials: LoginCredentials): AuthResponse {
-    const user = this.apiData.getUsers().find(
+  private authenticate(credentials: LoginCredentials, users: readonly ApiUser[]): AuthResponse {
+    const user = users.find(
       (u) =>
         u.username === credentials.username.trim() &&
         u.password === credentials.password &&

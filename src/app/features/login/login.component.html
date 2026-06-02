@@ -64,7 +64,7 @@
     <aside class="demo-panel" aria-label="Demo accounts">
       <h2>Demo accounts</h2>
       <ul>
-        @for (account of demoAccounts; track account.userId) {
+        @for (account of demoAccounts(); track account.userId) {
           <li>
             <button
               type="button"

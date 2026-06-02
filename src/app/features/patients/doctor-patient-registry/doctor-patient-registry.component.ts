@@ -48,21 +48,7 @@ export class DoctorPatientRegistryComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    const session = this.auth.session();
-    if (!session) {
-      void this.router.navigateByUrl('/login');
-      return;
-    }
-
-    const patients = this.registryService.getRegistryForDoctor(session.userId);
-    this.allPatients.set(patients);
-
-    const patientParam = this.route.snapshot.queryParamMap.get('patient');
-    if (patientParam && patients.some((p) => p.patientId === patientParam)) {
-      this.selectedPatientId.set(patientParam);
-    } else if (patients.length > 0) {
-      this.selectedPatientId.set(patients[0].patientId);
-    }
+    void this.loadPatients();
   }
 
   protected onSearch(event: Event): void {
@@ -92,5 +78,23 @@ export class DoctorPatientRegistryComponent implements OnInit {
       .join('')
       .slice(0, 2)
       .toUpperCase();
+  }
+
+  private async loadPatients(): Promise<void> {
+    const session = this.auth.session();
+    if (!session) {
+      void this.router.navigateByUrl('/login');
+      return;
+    }
+
+    const patients = await this.registryService.getRegistryForDoctor(session.userId);
+    this.allPatients.set(patients);
+
+    const patientParam = this.route.snapshot.queryParamMap.get('patient');
+    if (patientParam && patients.some((p) => p.patientId === patientParam)) {
+      this.selectedPatientId.set(patientParam);
+    } else if (patients.length > 0) {
+      this.selectedPatientId.set(patients[0].patientId);
+    }
   }
 }

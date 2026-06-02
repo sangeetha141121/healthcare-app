@@ -44,6 +44,8 @@ export class AppointmentListComponent implements OnInit {
     { value: AppointmentStatus.Cancelled, label: 'Cancelled' },
   ];
 
+  protected readonly allAppointments = signal<Appointment[]>([]);
+
   protected readonly pageConfig = computed(() => {
     const role = this.listRole();
     const filter = this.viewFilter();
@@ -98,24 +100,8 @@ export class AppointmentListComponent implements OnInit {
 
   protected readonly appointments = computed(() => {
     this.refreshTick();
-    const session = this.auth.session();
-    if (!session) {
-      return [];
-    }
-
-    const role = this.listRole();
-    let list: Appointment[];
-
-    if (role === 'admin') {
-      list = this.appointmentStorage.getAll();
-    } else if (role === 'doctor') {
-      list = this.appointmentStorage.getForDoctor(session.userId);
-    } else {
-      list = this.appointmentStorage.getForPatient(session.userId);
-    }
-
-    const todayIso = new Date().toISOString().slice(0, 10);
-    list = applyViewFilter(list, this.viewFilter(), todayIso);
+    let list = [...this.allAppointments()];
+    list = applyViewFilter(list, this.viewFilter(), new Date().toISOString().slice(0, 10));
 
     const status = this.statusFilter();
     if (status !== 'all') {
@@ -161,6 +147,28 @@ export class AppointmentListComponent implements OnInit {
     } else if (filter === 'pending') {
       this.statusFilter.set(AppointmentStatus.Pending);
     }
+
+    void this.loadAppointments();
+  }
+
+  private async loadAppointments(): Promise<void> {
+    const session = this.auth.session();
+    if (!session) {
+      return;
+    }
+
+    const role = this.listRole();
+    let list: Appointment[];
+
+    if (role === 'admin') {
+      list = await this.appointmentStorage.getAll();
+    } else if (role === 'doctor') {
+      list = await this.appointmentStorage.getForDoctor(session.userId);
+    } else {
+      list = await this.appointmentStorage.getForPatient(session.userId);
+    }
+
+    this.allAppointments.set(list);
   }
 
   protected onStatusFilter(event: Event): void {
@@ -185,7 +193,9 @@ export class AppointmentListComponent implements OnInit {
 
   protected onStatusChange(appointment: Appointment, event: Event): void {
     const value = (event.target as HTMLSelectElement).value as Appointment['status'];
-    this.appointmentStorage.updateStatus(appointment.id, value);
-    this.refreshTick.update((n) => n + 1);
+    void this.appointmentStorage.updateStatus(appointment.id, value).then(() => {
+      void this.loadAppointments();
+      this.refreshTick.update((n) => n + 1);
+    });
   }
 }

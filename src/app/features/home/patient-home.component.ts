@@ -1,7 +1,9 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { ApiDataService } from '../../core/api/services/api-data.service';
+import type { DoctorsDirectoryEntry } from '../../core/api/models/api.models';
 import { AppointmentStorageService } from '../../core/appointment/services/appointment-storage.service';
 import { AppointmentStatus } from '../../core/appointment/models/appointment.model';
 import { formatDisplayDate } from '../../core/appointment/utils/appointment-date.util';
@@ -19,8 +21,9 @@ export class PatientHomeComponent implements OnInit {
   private readonly appointments = inject(AppointmentStorageService);
   private readonly apiData = inject(ApiDataService);
 
-  protected readonly specialities = this.apiData.getSpecialityNames();
-  protected readonly specialityIcons = this.apiData.getSpecialityIcons();
+  protected readonly specialities = signal<readonly string[]>([]);
+  protected readonly specialityIcons = signal<Record<string, string>>({});
+  protected readonly doctorsDirectory = signal<readonly DoctorsDirectoryEntry[]>([]);
 
   protected readonly searchQuery = signal('');
   protected readonly selectedSpeciality = signal<string | null>(null);
@@ -28,7 +31,7 @@ export class PatientHomeComponent implements OnInit {
   protected readonly stats = signal({
     upcoming: 0,
     completed: 0,
-    specialities: this.specialities.length,
+    specialities: 0,
     upcomingHint: 'No upcoming visits',
     completedHint: 'No completed visits yet',
     specialitiesHint: 'Departments available to book',
@@ -48,55 +51,13 @@ export class PatientHomeComponent implements OnInit {
   protected readonly username = () => this.auth.session()?.username ?? '';
 
   ngOnInit(): void {
-    const session = this.auth.session();
-    if (!session) {
-      return;
-    }
-
-    const all = this.appointments.getForPatient(session.userId);
-    const todayIso = new Date().toISOString().slice(0, 10);
-
-    const upcoming = all.filter(
-      (a) =>
-        a.scheduledDate >= todayIso &&
-        (a.status === AppointmentStatus.Confirmed || a.status === AppointmentStatus.Pending),
-    );
-    const completed = all.filter((a) => a.status === AppointmentStatus.Completed);
-
-    const nextUpcoming = [...upcoming].sort((a, b) =>
-      a.scheduledDate.localeCompare(b.scheduledDate),
-    )[0];
-
-    this.stats.set({
-      upcoming: upcoming.length,
-      completed: completed.length,
-      specialities: this.specialities.length,
-      upcomingHint: nextUpcoming
-        ? `Next: ${formatDisplayDate(nextUpcoming.scheduledDate)} · ${nextUpcoming.timeSlot}`
-        : 'Book your first appointment',
-      completedHint:
-        completed.length > 0
-          ? `${completed.length} visit(s) on record`
-          : 'Completed visits appear here',
-      specialitiesHint: `${this.specialities.length} departments · tap to browse`,
-    });
-
-    this.appointmentPreview.set(
-      upcoming.slice(0, 4).map((a) => ({
-        id: a.id,
-        doctorName: a.doctorName,
-        speciality: a.speciality,
-        dateLabel: formatDisplayDate(a.scheduledDate),
-        time: a.timeSlot,
-        status: a.status,
-      })),
-    );
+    void this.loadPageData();
   }
 
   protected filteredDoctors() {
     const query = this.searchQuery().trim().toLowerCase();
     const speciality = this.selectedSpeciality();
-    let doctors = [...this.apiData.getDoctorsDirectory()];
+    let doctors = [...this.doctorsDirectory()];
 
     if (speciality) {
       doctors = doctors.filter((d) => d.speciality === speciality);
@@ -128,7 +89,7 @@ export class PatientHomeComponent implements OnInit {
   }
 
   protected specialityIcon(name: string): string {
-    return this.specialityIcons[name] ?? 'SP';
+    return this.specialityIcons()[name] ?? 'SP';
   }
 
   protected doctorInitials(name: string): string {
@@ -143,5 +104,59 @@ export class PatientHomeComponent implements OnInit {
 
   protected statusClass(status: string): string {
     return `status-badge status-badge--${status.toLowerCase()}`;
+  }
+
+  private async loadPageData(): Promise<void> {
+    const session = this.auth.session();
+    if (!session) {
+      return;
+    }
+
+    const [specialityNames, specialityIcons, directory, all] = await Promise.all([
+      firstValueFrom(this.apiData.loadSpecialityNames()),
+      firstValueFrom(this.apiData.loadSpecialityIcons()),
+      firstValueFrom(this.apiData.loadDoctorsDirectory()),
+      this.appointments.getForPatient(session.userId),
+    ]);
+
+    this.specialities.set(specialityNames);
+    this.specialityIcons.set(specialityIcons);
+    this.doctorsDirectory.set(directory);
+
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const upcoming = all.filter(
+      (a) =>
+        a.scheduledDate >= todayIso &&
+        (a.status === AppointmentStatus.Confirmed || a.status === AppointmentStatus.Pending),
+    );
+    const completed = all.filter((a) => a.status === AppointmentStatus.Completed);
+    const nextUpcoming = [...upcoming].sort((a, b) =>
+      a.scheduledDate.localeCompare(b.scheduledDate),
+    )[0];
+
+    this.stats.set({
+      upcoming: upcoming.length,
+      completed: completed.length,
+      specialities: specialityNames.length,
+      upcomingHint: nextUpcoming
+        ? `Next: ${formatDisplayDate(nextUpcoming.scheduledDate)} · ${nextUpcoming.timeSlot}`
+        : 'Book your first appointment',
+      completedHint:
+        completed.length > 0
+          ? `${completed.length} visit(s) on record`
+          : 'Completed visits appear here',
+      specialitiesHint: `${specialityNames.length} departments · tap to browse`,
+    });
+
+    this.appointmentPreview.set(
+      upcoming.slice(0, 4).map((a) => ({
+        id: a.id,
+        doctorName: a.doctorName,
+        speciality: a.speciality,
+        dateLabel: formatDisplayDate(a.scheduledDate),
+        time: a.timeSlot,
+        status: a.status,
+      })),
+    );
   }
 }

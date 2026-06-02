@@ -30,7 +30,7 @@
         <h2 id="step1-speciality">Step 1 — Select speciality</h2>
         <p>Choose the department that best matches your care needs.</p>
         <div class="select-grid">
-          @for (name of specialities; track name) {
+          @for (name of specialities(); track name) {
             <button
               type="button"
               class="select-card"
@@ -48,11 +48,11 @@
         <section class="appt-panel" aria-labelledby="step1-doctor">
           <h2 id="step1-doctor">Choose doctor</h2>
           <p>Doctors practising in {{ selectedSpeciality() }}.</p>
-          @if (doctors().length === 0) {
+          @if (doctorsForSpeciality().length === 0) {
             <p class="empty-state">No doctors available for this speciality.</p>
           } @else {
             <div class="doctor-select-list">
-              @for (doctor of doctors(); track doctor.id) {
+              @for (doctor of doctorsForSpeciality(); track doctor.id) {
                 <button
                   type="button"
                   class="doctor-select-card"

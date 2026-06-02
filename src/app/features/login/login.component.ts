@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
+import type { ApiUser } from '../../core/api/models/api.models';
 import type { LoginCredentials } from '../../core/auth/models/login-credentials.model';
 import { UserRole } from '../../core/auth/models/user-role.model';
 import { AuthService } from '../../core/auth/services/auth.service';
@@ -15,7 +16,7 @@ const USERNAME_PATTERN = /^[a-zA-Z0-9._-]+$/;
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -26,7 +27,7 @@ export class LoginComponent {
     { value: UserRole.Patient, label: 'Patient' },
   ] as const;
 
-  protected readonly demoAccounts = inject(AuthService).getDemoAccounts();
+  protected readonly demoAccounts = signal<readonly ApiUser[]>([]);
 
   protected readonly isSubmitting = signal(false);
   protected readonly authError = signal<string | null>(null);
@@ -45,6 +46,10 @@ export class LoginComponent {
     ]),
     role: this.fb.control<UserRole | ''>('', Validators.required),
   });
+
+  ngOnInit(): void {
+    this.auth.getDemoAccounts().subscribe((accounts) => this.demoAccounts.set(accounts));
+  }
 
   protected submit(): void {
     this.authError.set(null);

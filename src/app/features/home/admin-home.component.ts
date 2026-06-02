@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AppointmentStatus } from '../../core/appointment/models/appointment.model';
@@ -56,22 +56,23 @@ import { HomeShellComponent } from './home-shell.component';
   `,
   styleUrls: ['./home-dashboard.shared.css'],
 })
-export class AdminHomeComponent {
+export class AdminHomeComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly appointments = inject(AppointmentStorageService);
 
   protected readonly username = () => this.auth.session()?.username ?? '';
+  protected readonly totalAppointments = signal(0);
+  protected readonly pendingCount = signal(0);
+  protected readonly confirmedCount = signal(0);
 
-  protected totalAppointments(): number {
-    return this.appointments.getAll().length;
+  ngOnInit(): void {
+    void this.loadStats();
   }
 
-  protected pendingCount(): number {
-    return this.appointments.getAll().filter((a) => a.status === AppointmentStatus.Pending).length;
-  }
-
-  protected confirmedCount(): number {
-    return this.appointments.getAll().filter((a) => a.status === AppointmentStatus.Confirmed)
-      .length;
+  private async loadStats(): Promise<void> {
+    const all = await this.appointments.getAll();
+    this.totalAppointments.set(all.length);
+    this.pendingCount.set(all.filter((a) => a.status === AppointmentStatus.Pending).length);
+    this.confirmedCount.set(all.filter((a) => a.status === AppointmentStatus.Confirmed).length);
   }
 }

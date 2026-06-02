@@ -11,7 +11,7 @@
     <h2>Choose a speciality</h2>
     <p>Select a department to view available doctors.</p>
     <div class="select-grid">
-      @for (name of specialities; track name) {
+      @for (name of specialities(); track name) {
         <button
           type="button"
           class="select-card"

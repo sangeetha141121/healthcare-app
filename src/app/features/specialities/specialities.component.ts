@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { ApiDataService } from '../../core/api/services/api-data.service';
 import { DoctorCatalogService } from '../../core/appointment/services/doctor-catalog.service';
@@ -18,24 +19,20 @@ export class SpecialitiesComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly specialities = this.apiData.getSpecialityNames();
-  protected readonly specialityIcons = this.apiData.getSpecialityIcons();
+  protected readonly specialities = signal<readonly string[]>([]);
+  protected readonly specialityIcons = signal<Record<string, string>>({});
   protected readonly selectedSpeciality = signal<string | null>(null);
+  protected readonly doctorsForSpeciality = signal<readonly BookableDoctor[]>([]);
 
-  protected readonly doctors = computed(() => {
-    const speciality = this.selectedSpeciality();
-    return speciality ? this.catalog.getDoctorsBySpeciality(speciality) : [];
-  });
+  protected readonly doctors = computed(() => this.doctorsForSpeciality());
 
   ngOnInit(): void {
-    const speciality = this.route.snapshot.queryParamMap.get('speciality');
-    if (speciality && this.specialities.includes(speciality)) {
-      this.selectedSpeciality.set(speciality);
-    }
+    void this.loadSpecialities();
   }
 
   protected selectSpeciality(name: string): void {
     this.selectedSpeciality.set(name);
+    void this.loadDoctors(name);
   }
 
   protected bookDoctor(doctor: BookableDoctor): void {
@@ -45,7 +42,7 @@ export class SpecialitiesComponent implements OnInit {
   }
 
   protected specialityIcon(name: string): string {
-    return this.specialityIcons[name] ?? 'SP';
+    return this.specialityIcons()[name] ?? 'SP';
   }
 
   protected doctorInitials(name: string): string {
@@ -56,5 +53,23 @@ export class SpecialitiesComponent implements OnInit {
       .join('')
       .slice(0, 2)
       .toUpperCase();
+  }
+
+  private async loadSpecialities(): Promise<void> {
+    const [names, icons] = await Promise.all([
+      firstValueFrom(this.apiData.loadSpecialityNames()),
+      firstValueFrom(this.apiData.loadSpecialityIcons()),
+    ]);
+    this.specialities.set(names);
+    this.specialityIcons.set(icons);
+
+    const speciality = this.route.snapshot.queryParamMap.get('speciality');
+    if (speciality && names.includes(speciality)) {
+      this.selectSpeciality(speciality);
+    }
+  }
+
+  private async loadDoctors(speciality: string): Promise<void> {
+    this.doctorsForSpeciality.set(await this.catalog.getDoctorsBySpeciality(speciality));
   }
 }
