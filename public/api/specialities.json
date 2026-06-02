@@ -1,8 +1,0 @@
-[
-  { "name": "Cardiology", "icon": "CR" },
-  { "name": "Dermatology", "icon": "DM" },
-  { "name": "Pediatrics", "icon": "PD" },
-  { "name": "Orthopedics", "icon": "OR" },
-  { "name": "Neurology", "icon": "NR" },
-  { "name": "General Medicine", "icon": "GM" }
-]

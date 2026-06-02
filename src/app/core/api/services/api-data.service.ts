@@ -1,8 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, shareReplay } from 'rxjs';
+import { map, Observable, shareReplay, tap } from 'rxjs';
 
 import type { Appointment, BookableDoctor } from '../../appointment/models/appointment.model';
+import type { AuthResponse } from '../../auth/models/auth-response.model';
+import type { LoginCredentials } from '../../auth/models/login-credentials.model';
 import type { DayAvailability, DoctorProfile } from '../../profile/models/doctor-profile.model';
 import type { PatientProfile } from '../../profile/models/patient-profile.model';
 import type { BlockedSlot } from '../../schedule/models/blocked-slot.model';
@@ -22,12 +24,34 @@ export class ApiDataService {
     return this.loaders.get(key) as Observable<T>;
   }
 
+  invalidateCache(...keys: string[]): void {
+    keys.forEach((key) => this.loaders.delete(key));
+  }
+
+  login(credentials: LoginCredentials): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(API_ENDPOINTS.authLogin, credentials);
+  }
+
   loadUsers(): Observable<ApiUser[]> {
     return this.load('users', API_ENDPOINTS.users);
   }
 
   loadAppointments(): Observable<Appointment[]> {
     return this.load('appointments', API_ENDPOINTS.appointments);
+  }
+
+  createAppointment(
+    body: Omit<Appointment, 'id' | 'createdAt'> & { status?: Appointment['status'] },
+  ): Observable<Appointment> {
+    return this.http.post<Appointment>(API_ENDPOINTS.appointments, body).pipe(
+      tap(() => this.invalidateCache('appointments')),
+    );
+  }
+
+  updateAppointmentStatus(id: string, status: Appointment['status']): Observable<Appointment> {
+    return this.http.patch<Appointment>(`${API_ENDPOINTS.appointments}/${id}`, { status }).pipe(
+      tap(() => this.invalidateCache('appointments')),
+    );
   }
 
   loadDoctors(): Observable<BookableDoctor[]> {
@@ -46,8 +70,28 @@ export class ApiDataService {
     return this.load('doctorProfiles', API_ENDPOINTS.doctorProfiles);
   }
 
+  loadDoctorProfile(userId: string): Observable<DoctorProfile> {
+    return this.http.get<DoctorProfile>(API_ENDPOINTS.doctorProfile(userId));
+  }
+
+  saveDoctorProfile(userId: string, profile: DoctorProfile): Observable<DoctorProfile> {
+    return this.http.put<DoctorProfile>(API_ENDPOINTS.doctorProfile(userId), profile).pipe(
+      tap(() => this.invalidateCache('doctorProfiles')),
+    );
+  }
+
   loadPatientProfiles(): Observable<Record<string, PatientProfile>> {
     return this.load('patientProfiles', API_ENDPOINTS.patientProfiles);
+  }
+
+  loadPatientProfile(userId: string): Observable<PatientProfile> {
+    return this.http.get<PatientProfile>(API_ENDPOINTS.patientProfile(userId));
+  }
+
+  savePatientProfile(userId: string, profile: PatientProfile): Observable<PatientProfile> {
+    return this.http.put<PatientProfile>(API_ENDPOINTS.patientProfile(userId), profile).pipe(
+      tap(() => this.invalidateCache('patientProfiles')),
+    );
   }
 
   loadSpecialities(): Observable<ApiSpeciality[]> {
@@ -56,6 +100,18 @@ export class ApiDataService {
 
   loadBlockedSlots(): Observable<Record<string, BlockedSlot[]>> {
     return this.load('blockedSlots', API_ENDPOINTS.blockedSlots);
+  }
+
+  createBlockedSlot(body: Omit<BlockedSlot, 'id' | 'createdAt'>): Observable<BlockedSlot> {
+    return this.http.post<BlockedSlot>(API_ENDPOINTS.blockedSlots, body).pipe(
+      tap(() => this.invalidateCache('blockedSlots')),
+    );
+  }
+
+  deleteBlockedSlot(id: string): Observable<void> {
+    return this.http.delete<void>(API_ENDPOINTS.blockedSlot(id)).pipe(
+      tap(() => this.invalidateCache('blockedSlots')),
+    );
   }
 
   loadSpecialityNames(): Observable<string[]> {

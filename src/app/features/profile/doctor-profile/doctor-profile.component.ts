@@ -140,8 +140,9 @@ export class DoctorProfileComponent implements OnInit {
       availability: raw.availability as DayAvailability[],
     };
 
-    this.profileStorage.saveDoctorProfile(profile);
-    this.saveMessage.set('Profile saved successfully.');
+    void this.profileStorage.saveDoctorProfile(profile).then(() => {
+      this.saveMessage.set('Profile saved successfully.');
+    });
   }
 
   protected showError(groupName: 'personal' | 'educational' | 'clinic', field: string): boolean {

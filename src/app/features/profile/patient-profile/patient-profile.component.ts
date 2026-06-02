@@ -87,8 +87,9 @@ export class PatientProfileComponent implements OnInit {
       },
     };
 
-    this.profileStorage.savePatientProfile(profile);
-    this.saveMessage.set('Profile saved successfully.');
+    void this.profileStorage.savePatientProfile(profile).then(() => {
+      this.saveMessage.set('Profile saved successfully.');
+    });
   }
 
   protected showError(groupName: 'personal' | 'medical', field: string): boolean {

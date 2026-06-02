@@ -1,12 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { delay, map, Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 import { ApiDataService } from '../../api/services/api-data.service';
 import type { ApiUser } from '../../api/models/api.models';
 import type { AuthResponse } from '../models/auth-response.model';
 import type { AuthSession } from '../models/auth-session.model';
 import type { LoginCredentials } from '../models/login-credentials.model';
-import { ROLE_HOME_ROUTES } from '../models/role-routes.model';
 
 const SESSION_STORAGE_KEY = 'healthcare_auth_session';
 
@@ -22,14 +21,11 @@ export class AuthService {
   }
 
   login(credentials: LoginCredentials): Observable<AuthResponse> {
-    return this.apiData.loadUsers().pipe(
-      delay(400),
-      map((users) => this.authenticate(credentials, users)),
-      map((response) => {
+    return this.apiData.login(credentials).pipe(
+      tap((response) => {
         if (response.success && response.session) {
           this.persistSession(response.session);
         }
-        return response;
       }),
     );
   }
@@ -41,35 +37,6 @@ export class AuthService {
 
   isAuthenticated(): boolean {
     return this.sessionSignal() !== null;
-  }
-
-  private authenticate(credentials: LoginCredentials, users: readonly ApiUser[]): AuthResponse {
-    const user = users.find(
-      (u) =>
-        u.username === credentials.username.trim() &&
-        u.password === credentials.password &&
-        u.role === credentials.role,
-    );
-
-    if (!user) {
-      return {
-        success: false,
-        message: 'Invalid username, password, or role. Please try again.',
-      };
-    }
-
-    const session: AuthSession = {
-      userId: user.userId,
-      username: user.username,
-      role: user.role,
-      token: `mock-token-${user.userId}`,
-    };
-
-    return {
-      success: true,
-      session,
-      redirectPath: ROLE_HOME_ROUTES[user.role],
-    };
   }
 
   private persistSession(session: AuthSession): void {
