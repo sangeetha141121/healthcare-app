@@ -1,12 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
-import { DEFAULT_APPOINTMENTS } from '../data/default-appointments';
+import { ApiDataService } from '../../api/services/api-data.service';
 import { AppointmentStatus, type Appointment } from '../models/appointment.model';
 
 const STORAGE_KEY = 'healthcare_appointments';
 
 @Injectable({ providedIn: 'root' })
 export class AppointmentStorageService {
+  private readonly apiData = inject(ApiDataService);
   private seeded = false;
 
   getAll(): Appointment[] {
@@ -44,7 +45,7 @@ export class AppointmentStorageService {
       return;
     }
     if (!localStorage.getItem(STORAGE_KEY)) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...DEFAULT_APPOINTMENTS]));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...this.apiData.getAppointments()]));
     }
     this.seeded = true;
   }

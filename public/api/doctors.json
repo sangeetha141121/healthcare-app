@@ -1,0 +1,38 @@
+[
+  {
+    "id": "d1",
+    "userId": "doctor-1",
+    "name": "Dr. Smith",
+    "specialities": ["Cardiology", "General Medicine"],
+    "area": "Downtown Boston",
+    "fees": 150,
+    "rating": 4.9
+  },
+  {
+    "id": "d2",
+    "userId": "doctor-2",
+    "name": "Dr. Patel",
+    "specialities": ["Dermatology"],
+    "area": "Back Bay",
+    "fees": 120,
+    "rating": 4.7
+  },
+  {
+    "id": "d3",
+    "userId": "doctor-3",
+    "name": "Dr. Nguyen",
+    "specialities": ["Pediatrics"],
+    "area": "Cambridge",
+    "fees": 130,
+    "rating": 4.8
+  },
+  {
+    "id": "d4",
+    "userId": "doctor-4",
+    "name": "Dr. Garcia",
+    "specialities": ["Orthopedics"],
+    "area": "South End",
+    "fees": 175,
+    "rating": 4.6
+  }
+]

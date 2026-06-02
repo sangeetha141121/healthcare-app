@@ -3,7 +3,6 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import { MOCK_USERS } from '../../core/auth/data/mock-users';
 import type { LoginCredentials } from '../../core/auth/models/login-credentials.model';
 import { UserRole } from '../../core/auth/models/user-role.model';
 import { AuthService } from '../../core/auth/services/auth.service';
@@ -27,7 +26,7 @@ export class LoginComponent {
     { value: UserRole.Patient, label: 'Patient' },
   ] as const;
 
-  protected readonly demoAccounts = MOCK_USERS;
+  protected readonly demoAccounts = inject(AuthService).getDemoAccounts();
 
   protected readonly isSubmitting = signal(false);
   protected readonly authError = signal<string | null>(null);

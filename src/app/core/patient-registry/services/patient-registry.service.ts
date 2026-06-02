@@ -1,18 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 
+import { ApiDataService } from '../../api/services/api-data.service';
 import { AppointmentStorageService } from '../../appointment/services/appointment-storage.service';
 import { formatDisplayDate } from '../../appointment/utils/appointment-date.util';
 import type { Appointment } from '../../appointment/models/appointment.model';
-import { createDefaultPatientProfile } from '../../profile/data/default-profiles';
 import type { PatientProfile } from '../../profile/models/patient-profile.model';
 import { ProfileStorageService } from '../../profile/services/profile-storage.service';
-import { PATIENT_PROFILE_FALLBACKS } from '../data/patient-fallbacks.data';
 import type { RegistryPatient } from '../models/registry-patient.model';
 
 const PATIENT_KEY_PREFIX = 'healthcare_patient_profile_';
 
 @Injectable({ providedIn: 'root' })
 export class PatientRegistryService {
+  private readonly apiData = inject(ApiDataService);
   private readonly appointments = inject(AppointmentStorageService);
   private readonly profiles = inject(ProfileStorageService);
 
@@ -65,16 +65,11 @@ export class PatientRegistryService {
       return stored;
     }
 
-    const fallback = PATIENT_PROFILE_FALLBACKS[patientId];
-    if (fallback) {
-      return fallback;
+    const profile = this.apiData.getPatientProfile(patientId) ?? this.profiles.getPatientProfile(patientId);
+    if (!profile.personal.name && displayName) {
+      return { ...profile, personal: { ...profile.personal, name: displayName } };
     }
-
-    const base = createDefaultPatientProfile(patientId);
-    return {
-      ...base,
-      personal: { ...base.personal, name: displayName },
-    };
+    return profile;
   }
 
   private readStoredProfile(patientId: string): PatientProfile | null {

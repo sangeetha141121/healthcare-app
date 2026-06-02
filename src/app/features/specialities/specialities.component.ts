@@ -1,8 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { SPECIALITY_OPTIONS } from '../../core/profile/models/profile.constants';
-import { SPECIALITY_ICONS } from '../home/data/home-mock.data';
+import { ApiDataService } from '../../core/api/services/api-data.service';
 import { DoctorCatalogService } from '../../core/appointment/services/doctor-catalog.service';
 import type { BookableDoctor } from '../../core/appointment/models/appointment.model';
 import { AppointmentPageShellComponent } from '../appointments/appointment-page-shell.component';
@@ -15,11 +14,12 @@ import { AppointmentPageShellComponent } from '../appointments/appointment-page-
 })
 export class SpecialitiesComponent implements OnInit {
   private readonly catalog = inject(DoctorCatalogService);
+  private readonly apiData = inject(ApiDataService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly specialities = SPECIALITY_OPTIONS;
-  protected readonly specialityIcons = SPECIALITY_ICONS;
+  protected readonly specialities = this.apiData.getSpecialityNames();
+  protected readonly specialityIcons = this.apiData.getSpecialityIcons();
   protected readonly selectedSpeciality = signal<string | null>(null);
 
   protected readonly doctors = computed(() => {

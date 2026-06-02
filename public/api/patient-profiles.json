@@ -1,0 +1,70 @@
+{
+  "patient-1": {
+    "userId": "patient-1",
+    "personal": {
+      "name": "John Patient",
+      "age": 35,
+      "gender": "male",
+      "contact": "+1 555-0303",
+      "address": "456 Oak Street, Boston, MA"
+    },
+    "medical": {
+      "allergy": "Penicillin",
+      "disease": "None",
+      "medication": "Vitamin D",
+      "bloodGroup": "O+",
+      "history": "No major surgeries. Annual checkups."
+    }
+  },
+  "patient-2": {
+    "userId": "patient-2",
+    "personal": {
+      "name": "Sarah Lee",
+      "age": 28,
+      "gender": "female",
+      "contact": "+1 555-0412",
+      "address": "78 Beacon Hill, Boston, MA"
+    },
+    "medical": {
+      "allergy": "None",
+      "disease": "Asthma",
+      "medication": "Inhaler as needed",
+      "bloodGroup": "A+",
+      "history": "Mild asthma since childhood."
+    }
+  },
+  "patient-3": {
+    "userId": "patient-3",
+    "personal": {
+      "name": "Michael Chen",
+      "age": 45,
+      "gender": "male",
+      "contact": "+1 555-0921",
+      "address": "210 Harbor View, Boston, MA"
+    },
+    "medical": {
+      "allergy": "Shellfish",
+      "disease": "Hypertension",
+      "medication": "Lisinopril",
+      "bloodGroup": "B+",
+      "history": "Hypertension managed since 2018."
+    }
+  },
+  "patient-4": {
+    "userId": "patient-4",
+    "personal": {
+      "name": "Emma Wilson",
+      "age": 32,
+      "gender": "female",
+      "contact": "+1 555-1180",
+      "address": "15 Park Lane, Cambridge, MA"
+    },
+    "medical": {
+      "allergy": "Latex",
+      "disease": "None",
+      "medication": "None",
+      "bloodGroup": "AB+",
+      "history": "Regular wellness visits."
+    }
+  }
+}

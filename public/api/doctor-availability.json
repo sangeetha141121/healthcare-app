@@ -1,0 +1,15 @@
+{
+  "doctor-2": [
+    { "day": "tue", "availableTime": "10:00 - 16:00" },
+    { "day": "thu", "availableTime": "14:00 - 18:00" }
+  ],
+  "doctor-3": [
+    { "day": "mon", "availableTime": "09:00 - 12:00" },
+    { "day": "wed", "availableTime": "13:00 - 17:00" },
+    { "day": "sat", "availableTime": "10:00 - 14:00" }
+  ],
+  "doctor-4": [
+    { "day": "fri", "availableTime": "08:00 - 14:00" },
+    { "day": "sat", "availableTime": "09:00 - 13:00" }
+  ]
+}

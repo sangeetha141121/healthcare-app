@@ -1,0 +1,23 @@
+[
+  {
+    "userId": "admin-1",
+    "username": "admin",
+    "password": "admin123",
+    "role": "admin",
+    "displayName": "System Admin"
+  },
+  {
+    "userId": "doctor-1",
+    "username": "dr.smith",
+    "password": "doctor123",
+    "role": "doctor",
+    "displayName": "Dr. Smith"
+  },
+  {
+    "userId": "patient-1",
+    "username": "john.patient",
+    "password": "patient123",
+    "role": "patient",
+    "displayName": "John Patient"
+  }
+]

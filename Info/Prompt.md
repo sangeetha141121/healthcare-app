@@ -1,7 +1,3 @@
-1. Patient Home Page – Upcoming Visits, Completed Visits, Specialities Available
-
-Navigation Enhancement and Give more information for that
-
-Click on card, navigate to respective functionality page with populated values. If page is not available for this functionality, create new page for that.
-
-2. Similarly for Doctor Home page - Today's Appointments, Pending Confirmations and Patients in panel care - navigation and show functionality for that
+1. Convert all the mock data into http call response (Implement http client for getting data)
+2. To validate this client application in local, store all the http response in public folder or any other folder and use it.
+3. Client app should develop independently by not dependent on backend (spring boot application)

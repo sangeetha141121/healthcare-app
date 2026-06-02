@@ -1,11 +1,14 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
+import { ApiDataService } from '../../api/services/api-data.service';
 import type { BlockedSlot } from '../models/blocked-slot.model';
 
 const STORAGE_PREFIX = 'healthcare_blocked_slots_';
 
 @Injectable({ providedIn: 'root' })
 export class ScheduleStorageService {
+  private readonly apiData = inject(ApiDataService);
+  private seededDoctors = new Set<string>();
   getBlockedSlots(doctorUserId: string): BlockedSlot[] {
     return this.readAll(doctorUserId).sort((a, b) => {
       const dateCmp = a.date.localeCompare(b.date);
@@ -44,6 +47,7 @@ export class ScheduleStorageService {
   }
 
   private readAll(doctorUserId: string): BlockedSlot[] {
+    this.ensureSeeded(doctorUserId);
     const raw = localStorage.getItem(`${STORAGE_PREFIX}${doctorUserId}`);
     if (!raw) {
       return [];
@@ -54,6 +58,20 @@ export class ScheduleStorageService {
       localStorage.removeItem(`${STORAGE_PREFIX}${doctorUserId}`);
       return [];
     }
+  }
+
+  private ensureSeeded(doctorUserId: string): void {
+    if (this.seededDoctors.has(doctorUserId)) {
+      return;
+    }
+    const key = `${STORAGE_PREFIX}${doctorUserId}`;
+    if (!localStorage.getItem(key)) {
+      const seed = this.apiData.getBlockedSlotsSeed()[doctorUserId] ?? [];
+      if (seed.length > 0) {
+        localStorage.setItem(key, JSON.stringify(seed));
+      }
+    }
+    this.seededDoctors.add(doctorUserId);
   }
 
   private persist(doctorUserId: string, slots: BlockedSlot[]): void {

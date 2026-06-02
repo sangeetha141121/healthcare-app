@@ -1,6 +1,21 @@
-# HealthcareApp
+# Healthcare Appointment System
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.16.
+Angular 20 single-page application for healthcare appointment booking, doctor scheduling, and patient management.
+
+## Quick start (no backend required)
+
+```bash
+npm install
+npm start
+```
+
+Open [http://localhost:4200](http://localhost:4200).
+
+**Demo accounts:** `admin/admin123` (Admin), `dr.smith/doctor123` (Doctor), `john.patient/patient123` (Patient).
+
+For full setup, data model, and Spring Boot integration, see **[Info/RunningTheApplication.md](Info/RunningTheApplication.md)**.
+
+---
 
 ## Development server
 

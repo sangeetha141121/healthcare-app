@@ -1,15 +1,11 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { ApiDataService } from '../../core/api/services/api-data.service';
 import { AppointmentStorageService } from '../../core/appointment/services/appointment-storage.service';
 import { AppointmentStatus } from '../../core/appointment/models/appointment.model';
 import { formatDisplayDate } from '../../core/appointment/utils/appointment-date.util';
-import { SPECIALITY_OPTIONS } from '../../core/profile/models/profile.constants';
 import { AuthService } from '../../core/auth/services/auth.service';
-import {
-  MOCK_DOCTORS_DIRECTORY,
-  SPECIALITY_ICONS,
-} from './data/home-mock.data';
 import { HomeShellComponent } from './home-shell.component';
 
 @Component({
@@ -21,9 +17,10 @@ import { HomeShellComponent } from './home-shell.component';
 export class PatientHomeComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly appointments = inject(AppointmentStorageService);
+  private readonly apiData = inject(ApiDataService);
 
-  protected readonly specialities = SPECIALITY_OPTIONS;
-  protected readonly specialityIcons = SPECIALITY_ICONS;
+  protected readonly specialities = this.apiData.getSpecialityNames();
+  protected readonly specialityIcons = this.apiData.getSpecialityIcons();
 
   protected readonly searchQuery = signal('');
   protected readonly selectedSpeciality = signal<string | null>(null);
@@ -31,7 +28,7 @@ export class PatientHomeComponent implements OnInit {
   protected readonly stats = signal({
     upcoming: 0,
     completed: 0,
-    specialities: SPECIALITY_OPTIONS.length,
+    specialities: this.specialities.length,
     upcomingHint: 'No upcoming visits',
     completedHint: 'No completed visits yet',
     specialitiesHint: 'Departments available to book',
@@ -73,7 +70,7 @@ export class PatientHomeComponent implements OnInit {
     this.stats.set({
       upcoming: upcoming.length,
       completed: completed.length,
-      specialities: SPECIALITY_OPTIONS.length,
+      specialities: this.specialities.length,
       upcomingHint: nextUpcoming
         ? `Next: ${formatDisplayDate(nextUpcoming.scheduledDate)} · ${nextUpcoming.timeSlot}`
         : 'Book your first appointment',
@@ -81,7 +78,7 @@ export class PatientHomeComponent implements OnInit {
         completed.length > 0
           ? `${completed.length} visit(s) on record`
           : 'Completed visits appear here',
-      specialitiesHint: `${SPECIALITY_OPTIONS.length} departments · tap to browse`,
+      specialitiesHint: `${this.specialities.length} departments · tap to browse`,
     });
 
     this.appointmentPreview.set(
@@ -99,7 +96,7 @@ export class PatientHomeComponent implements OnInit {
   protected filteredDoctors() {
     const query = this.searchQuery().trim().toLowerCase();
     const speciality = this.selectedSpeciality();
-    let doctors = [...MOCK_DOCTORS_DIRECTORY];
+    let doctors = [...this.apiData.getDoctorsDirectory()];
 
     if (speciality) {
       doctors = doctors.filter((d) => d.speciality === speciality);

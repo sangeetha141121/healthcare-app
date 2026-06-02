@@ -16,12 +16,11 @@ The project follows a standard Angular CLI structure, with a clear separation of
 
 *   **`src/`**: Contains all application source code.
     *   **`src/app/`**: Core application logic.
-        *   **`src/app/core/`**: Contains core modules, services, models, and utilities that are central to the application's functionality (e.g., `auth`, `appointment`, `patient-registry`, `profile`, `schedule`).
-            *   Each core domain has its own directory with `data`, `models`, `services`, `guards`, and `utils` subdirectories.
-        *   **`src/app/features/`**: Contains feature-specific modules and components (e.g., `appointments`, `home`, `login`, `patients`, `profile`, `schedule`). These often consume services from the `core` module.
+        *   **`src/app/core/`**: Contains core modules, services, models, and utilities that are central to the application's functionality (e.g., `api`, `auth`, `appointment`, `patient-registry`, `profile`, `schedule`).
+            *   Each core domain has its own directory with `models`, `services`, `guards`, and `utils` subdirectories as needed.
+        *   **`src/app/features/`**: Feature-specific components (e.g., `appointments`, `home`, `login`, `patients`, `profile`, `schedule`).
     *   **`src/assets/`**: Static assets.
-    *   **`src/environments/`**: Environment-specific configurations.
-*   **`public/`**: Public assets like `favicon.ico`.
+*   **`public/`**: Public assets including `favicon.ico` and **`public/api/`** JSON seed data loaded by `HttpClient` for local development without a backend.
 *   **`Info/`**: Documentation files.
 
 ## 4. Key Architectural Components
@@ -30,6 +29,7 @@ The application is organized into a root module (`AppModule` via `app.config.ts`
 
 ### 4.2 Services
 Services are used for business logic, data fetching, and state management, promoting reusability and separation of concerns. Examples include:
+*   [`ApiDataService`](src/app/core/api/services/api-data.service.ts): Loads seed/API data via `HttpClient`.
 *   [`AuthService`](src/app/core/auth/services/auth.service.ts): Handles user authentication and authorization.
 *   [`AppointmentStorageService`](src/app/core/appointment/services/appointment-storage.service.ts): Manages appointment data.
 *   [`DoctorCatalogService`](src/app/core/appointment/services/doctor-catalog.service.ts): Provides doctor information for booking.
@@ -43,8 +43,15 @@ Angular Router is used for navigation. Route guards (e.g., [`AuthGuard`](src/app
 ### 4.4 Data Models and Interfaces
 Strongly typed models and interfaces (e.g., [`appointment.model.ts`](src/app/core/appointment/models/appointment.model.ts), [`user-role.model.ts`](src/app/core/auth/models/user-role.model.ts), [`doctor-profile.model.ts`](src/app/core/profile/models/doctor-profile.model.ts)) are used throughout the application to ensure type safety and improve code readability and maintainability.
 
-### 4.5 Data Storage (Mock/Local)
-Based on the presence of `*-data.ts` and `*-storage.service.ts` files, it appears that data is currently managed using in-memory mock data and potentially local storage for persistence. This setup is suitable for development and demonstration but would require integration with a backend API for production.
+### 4.5 Data Layer
+
+Seed data is loaded over HTTP at application startup:
+
+*   **`public/api/`** — JSON fixtures served as static files (users, appointments, doctors, profiles, specialities, etc.).
+*   **`ApiDataService`** ([`src/app/core/api/services/api-data.service.ts`](../src/app/core/api/services/api-data.service.ts)) — preloads all fixtures via `HttpClient` in an `APP_INITIALIZER`.
+*   **`api.config.ts`** — central API base URL; switch from `/api` (local JSON) to a Spring Boot URL when integrating the backend.
+
+User mutations (book appointment, save profile, block schedule slot) are persisted in browser storage until backend write endpoints are connected. See [RunningTheApplication.md](./RunningTheApplication.md) for local and backend setup.
 
 ## 5. Development and Build Process
 *   **Development Server:** `ng serve` (via `package.json` scripts)

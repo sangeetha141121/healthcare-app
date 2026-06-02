@@ -1,0 +1,72 @@
+[
+  {
+    "id": "apt-1",
+    "patientId": "patient-1",
+    "patientName": "John Patient",
+    "doctorId": "doctor-1",
+    "doctorName": "Dr. Smith",
+    "speciality": "Cardiology",
+    "scheduledDate": "2026-05-30",
+    "scheduledDay": "fri",
+    "timeSlot": "10:00 AM - 11:00 AM",
+    "status": "Confirmed",
+    "fees": 150,
+    "createdAt": "2026-05-28T10:00:00.000Z"
+  },
+  {
+    "id": "apt-2",
+    "patientId": "patient-1",
+    "patientName": "John Patient",
+    "doctorId": "doctor-2",
+    "doctorName": "Dr. Patel",
+    "speciality": "Dermatology",
+    "scheduledDate": "2026-06-05",
+    "scheduledDay": "thu",
+    "timeSlot": "03:30 PM - 04:30 PM",
+    "status": "Pending",
+    "fees": 120,
+    "createdAt": "2026-05-27T14:30:00.000Z"
+  },
+  {
+    "id": "apt-3",
+    "patientId": "patient-2",
+    "patientName": "Sarah Lee",
+    "doctorId": "doctor-1",
+    "doctorName": "Dr. Smith",
+    "speciality": "General Medicine",
+    "scheduledDate": "2026-05-29",
+    "scheduledDay": "thu",
+    "timeSlot": "10:30 AM - 11:30 AM",
+    "status": "Pending",
+    "fees": 150,
+    "createdAt": "2026-05-29T08:00:00.000Z"
+  },
+  {
+    "id": "apt-4",
+    "patientId": "patient-3",
+    "patientName": "Michael Chen",
+    "doctorId": "doctor-1",
+    "doctorName": "Dr. Smith",
+    "speciality": "Cardiology",
+    "scheduledDate": "2026-05-29",
+    "scheduledDay": "thu",
+    "timeSlot": "02:00 PM - 03:00 PM",
+    "status": "Confirmed",
+    "fees": 150,
+    "createdAt": "2026-05-26T11:00:00.000Z"
+  },
+  {
+    "id": "apt-5",
+    "patientId": "patient-4",
+    "patientName": "Emma Wilson",
+    "doctorId": "doctor-1",
+    "doctorName": "Dr. Smith",
+    "speciality": "General Medicine",
+    "scheduledDate": "2026-05-30",
+    "scheduledDay": "fri",
+    "timeSlot": "11:00 AM - 12:00 PM",
+    "status": "Confirmed",
+    "fees": 150,
+    "createdAt": "2026-05-25T09:00:00.000Z"
+  }
+]

@@ -1,12 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 
+import { ApiDataService } from '../../api/services/api-data.service';
 import { ScheduleStorageService } from '../../schedule/services/schedule-storage.service';
 import { ProfileStorageService } from '../../profile/services/profile-storage.service';
 import type { DayAvailability } from '../../profile/models/doctor-profile.model';
-import {
-  BOOKABLE_DOCTORS,
-  STATIC_DOCTOR_AVAILABILITY,
-} from '../data/bookable-doctors.data';
 import type { BookableDoctor, BookableSlot } from '../models/appointment.model';
 import {
   expandTimeRangeToSlots,
@@ -18,22 +15,23 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class DoctorCatalogService {
+  private readonly apiData = inject(ApiDataService);
   private readonly profileStorage = inject(ProfileStorageService);
   private readonly scheduleStorage = inject(ScheduleStorageService);
 
   getDoctorsBySpeciality(speciality: string): BookableDoctor[] {
-    return BOOKABLE_DOCTORS.filter((doctor) => doctor.specialities.includes(speciality));
+    return this.apiData.getDoctors().filter((doctor) => doctor.specialities.includes(speciality));
   }
 
   getDoctorById(doctorId: string): BookableDoctor | undefined {
-    return BOOKABLE_DOCTORS.find((d) => d.id === doctorId);
+    return this.apiData.getDoctors().find((d) => d.id === doctorId);
   }
 
   getAvailabilityForDoctor(doctor: BookableDoctor): DayAvailability[] {
     if (doctor.userId === 'doctor-1') {
       return this.profileStorage.getDoctorProfile(doctor.userId).availability;
     }
-    return [...(STATIC_DOCTOR_AVAILABILITY[doctor.userId] ?? [])];
+    return [...this.apiData.getDoctorAvailability(doctor.userId)];
   }
 
   getBookableSlots(doctor: BookableDoctor): BookableSlot[] {

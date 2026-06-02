@@ -1,7 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { delay, map, Observable, of } from 'rxjs';
 
-import { MOCK_USERS } from '../data/mock-users';
+import { ApiDataService } from '../../api/services/api-data.service';
+import type { ApiUser } from '../../api/models/api.models';
 import type { AuthResponse } from '../models/auth-response.model';
 import type { AuthSession } from '../models/auth-session.model';
 import type { LoginCredentials } from '../models/login-credentials.model';
@@ -11,9 +12,14 @@ const SESSION_STORAGE_KEY = 'healthcare_auth_session';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly apiData = inject(ApiDataService);
   private readonly sessionSignal = signal<AuthSession | null>(this.readStoredSession());
 
   readonly session = this.sessionSignal.asReadonly();
+
+  getDemoAccounts(): readonly ApiUser[] {
+    return this.apiData.getUsers();
+  }
 
   login(credentials: LoginCredentials): Observable<AuthResponse> {
     return of(this.authenticate(credentials)).pipe(
@@ -37,7 +43,7 @@ export class AuthService {
   }
 
   private authenticate(credentials: LoginCredentials): AuthResponse {
-    const user = MOCK_USERS.find(
+    const user = this.apiData.getUsers().find(
       (u) =>
         u.username === credentials.username.trim() &&
         u.password === credentials.password &&

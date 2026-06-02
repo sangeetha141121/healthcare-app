@@ -1,0 +1,31 @@
+{
+  "doctor-1": {
+    "userId": "doctor-1",
+    "personal": {
+      "name": "Dr. Smith",
+      "age": 42,
+      "gender": "male",
+      "contact": "+1 555-0101",
+      "address": "123 Medical Center Dr, Boston, MA"
+    },
+    "educational": {
+      "degree": "MD",
+      "college": "Harvard Medical School",
+      "year": 2008,
+      "certification": "Board Certified Internal Medicine",
+      "experience": "15 years"
+    },
+    "clinic": {
+      "clinicName": "Smith Family Clinic",
+      "area": "Downtown Boston",
+      "fees": 150,
+      "contact": "+1 555-0202"
+    },
+    "specialities": ["Cardiology", "General Medicine"],
+    "availability": [
+      { "day": "mon", "availableTime": "09:00 - 13:00" },
+      { "day": "wed", "availableTime": "14:00 - 18:00" },
+      { "day": "fri", "availableTime": "10:00 - 16:00" }
+    ]
+  }
+}
