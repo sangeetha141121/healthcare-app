@@ -1,5 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
 
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { AppointmentStorageService } from '../../../core/appointment/services/appointment-storage.service';
@@ -15,11 +15,12 @@ import { AppointmentPageShellComponent } from '../appointment-page-shell.compone
   templateUrl: './appointment-book.component.html',
   styleUrls: ['../appointment.shared.css', './appointment-book.component.css'],
 })
-export class AppointmentBookComponent {
+export class AppointmentBookComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly catalog = inject(DoctorCatalogService);
   private readonly appointmentStorage = inject(AppointmentStorageService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly specialities = SPECIALITY_OPTIONS;
   protected readonly specialityIcons = SPECIALITY_ICONS;
@@ -39,6 +40,24 @@ export class AppointmentBookComponent {
     const doctor = this.selectedDoctor();
     return doctor ? this.catalog.getBookableSlots(doctor) : [];
   });
+
+  ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const speciality = params.get('speciality');
+    const doctorId = params.get('doctor');
+
+    if (speciality) {
+      this.selectSpeciality(speciality);
+    }
+
+    if (doctorId) {
+      const doctor = this.catalog.getDoctorById(doctorId);
+      if (doctor) {
+        this.selectDoctor(doctor);
+        this.step.set(2);
+      }
+    }
+  }
 
   protected selectSpeciality(name: string): void {
     this.selectedSpeciality.set(name);

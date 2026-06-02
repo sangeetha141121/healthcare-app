@@ -25,6 +25,9 @@ export class DoctorHomeComponent implements OnInit {
     today: 0,
     pending: 0,
     patients: 0,
+    todayHint: '',
+    pendingHint: '',
+    patientsHint: '',
   });
 
   protected readonly appointmentPreview = signal<
@@ -50,11 +53,26 @@ export class DoctorHomeComponent implements OnInit {
 
     const all = this.appointments.getForDoctor(session.userId);
     const todayIso = new Date().toISOString().slice(0, 10);
+    const todayList = all.filter((a) => a.scheduledDate === todayIso);
+    const pendingList = all.filter((a) => a.status === AppointmentStatus.Pending);
+    const patients = this.registry.getRegistryForDoctor(session.userId);
 
     this.stats.set({
-      today: all.filter((a) => a.scheduledDate === todayIso).length,
-      pending: all.filter((a) => a.status === AppointmentStatus.Pending).length,
-      patients: this.registry.getRegistryForDoctor(session.userId).length,
+      today: todayList.length,
+      pending: pendingList.length,
+      patients: patients.length,
+      todayHint:
+        todayList.length > 0
+          ? `${todayList.filter((a) => a.status === AppointmentStatus.Confirmed).length} confirmed today`
+          : 'No appointments scheduled today',
+      pendingHint:
+        pendingList.length > 0
+          ? 'Requires your review'
+          : 'All appointments confirmed',
+      patientsHint:
+        patients.length > 0
+          ? `${patients.length} patient(s) with visit history`
+          : 'Patients appear after bookings',
     });
 
     this.appointmentPreview.set(

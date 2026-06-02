@@ -1,0 +1,61 @@
+<app-appointment-page-shell
+  badge="Patient"
+  title="Specialities"
+  subtitle="Browse all departments and find the right specialist for your care."
+  homeLink="/patient/home"
+  breadcrumbCurrent="Specialities"
+  actionLink="/patient/appointments/book"
+  actionLabel="Book appointment"
+>
+  <section class="appt-panel">
+    <h2>Choose a speciality</h2>
+    <p>Select a department to view available doctors.</p>
+    <div class="select-grid">
+      @for (name of specialities; track name) {
+        <button
+          type="button"
+          class="select-card"
+          [class.select-card--selected]="selectedSpeciality() === name"
+          (click)="selectSpeciality(name)"
+        >
+          <span class="spec-icon">{{ specialityIcon(name) }}</span>
+          <h3>{{ name }}</h3>
+          <p>View available doctors</p>
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (selectedSpeciality()) {
+    <section class="appt-panel spec-doctors-panel" aria-live="polite">
+      <h2>Doctors — {{ selectedSpeciality() }}</h2>
+      <p>Select a doctor to go directly to availability and choose a time slot.</p>
+
+      @if (doctors().length === 0) {
+        <p class="empty-state">No doctors currently available for this speciality.</p>
+      } @else {
+        <div class="spec-doctor-list">
+          @for (doctor of doctors(); track doctor.id) {
+            <div class="spec-doctor-card">
+              <span class="spec-doctor-avatar" aria-hidden="true">{{ doctorInitials(doctor.name) }}</span>
+              <div class="spec-doctor-info">
+                <h3>{{ doctor.name }}</h3>
+                <p>{{ doctor.area }} · ★ {{ doctor.rating }}</p>
+              </div>
+              <div class="spec-doctor-meta">
+                <span class="spec-fee">${{ doctor.fees }}</span>
+                <button
+                  type="button"
+                  class="btn-primary spec-btn-book"
+                  (click)="bookDoctor(doctor)"
+                >
+                  Book appointment
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</app-appointment-page-shell>

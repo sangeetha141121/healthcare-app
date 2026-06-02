@@ -79,6 +79,14 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard([UserRole.Patient])],
   },
   {
+    path: 'patient/specialities',
+    loadComponent: () =>
+      import('./features/specialities/specialities.component').then(
+        (m) => m.SpecialitiesComponent,
+      ),
+    canActivate: [authGuard, roleGuard([UserRole.Patient])],
+  },
+  {
     path: 'patient/appointments/book',
     loadComponent: () =>
       import('./features/appointments/appointment-book/appointment-book.component').then(

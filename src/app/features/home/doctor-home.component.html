@@ -6,21 +6,49 @@
   profileLink="/doctor/profile"
 >
   <section class="stats-grid" aria-label="Key metrics">
-    <article class="stat-card stat-card--primary">
+    <a
+      class="stat-card stat-card--primary stat-card--clickable"
+      routerLink="/doctor/appointments"
+      [queryParams]="{ filter: 'today' }"
+      aria-label="View today's appointments"
+    >
       <p class="stat-label">Today's Appointments</p>
       <p class="stat-value">{{ stats().today }}</p>
-      <p class="stat-hint">Scheduled for today</p>
-    </article>
-    <article class="stat-card stat-card--warning">
+      <p class="stat-hint">{{ stats().todayHint }}</p>
+      <div class="stat-card-footer">
+        <span>View today's schedule</span>
+        <span aria-hidden="true">→</span>
+      </div>
+    </a>
+
+    <a
+      class="stat-card stat-card--warning stat-card--clickable"
+      routerLink="/doctor/appointments"
+      [queryParams]="{ filter: 'pending' }"
+      aria-label="View pending confirmations"
+    >
       <p class="stat-label">Pending Confirmations</p>
       <p class="stat-value">{{ stats().pending }}</p>
-      <p class="stat-hint">Requires your review</p>
-    </article>
-    <article class="stat-card stat-card--neutral">
+      <p class="stat-hint">{{ stats().pendingHint }}</p>
+      <div class="stat-card-footer">
+        <span>Review &amp; confirm</span>
+        <span aria-hidden="true">→</span>
+      </div>
+    </a>
+
+    <a
+      class="stat-card stat-card--neutral stat-card--clickable"
+      routerLink="/doctor/patients"
+      aria-label="View patient registry"
+    >
       <p class="stat-label">Patients in panel</p>
       <p class="stat-value">{{ stats().patients }}</p>
-      <p class="stat-hint">From your registry</p>
-    </article>
+      <p class="stat-hint">{{ stats().patientsHint }}</p>
+      <div class="stat-card-footer">
+        <span>Open patient registry</span>
+        <span aria-hidden="true">→</span>
+      </div>
+    </a>
   </section>
 
   <div class="dashboard-grid">
@@ -114,6 +142,7 @@
               <th scope="col">Name</th>
               <th scope="col">Contact</th>
               <th scope="col">Last visit</th>
+              <th scope="col"></th>
             </tr>
           </thead>
           <tbody>
@@ -122,6 +151,13 @@
                 <td><strong>{{ patient.name }}</strong></td>
                 <td>{{ patient.contact }}</td>
                 <td>{{ patient.lastVisit }}</td>
+                <td>
+                  <a
+                    class="table-link"
+                    [routerLink]="['/doctor/patients']"
+                    [queryParams]="{ patient: patient.patientId }"
+                  >View</a>
+                </td>
               </tr>
             }
           </tbody>

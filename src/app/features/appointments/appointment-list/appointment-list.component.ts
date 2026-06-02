@@ -8,6 +8,11 @@ import {
   type Appointment,
 } from '../../../core/appointment/models/appointment.model';
 import { AppointmentStorageService } from '../../../core/appointment/services/appointment-storage.service';
+import {
+  applyViewFilter,
+  VIEW_FILTER_LABELS,
+  type AppointmentViewFilter,
+} from '../../../core/appointment/utils/appointment-filter.util';
 import { formatDisplayDate } from '../../../core/appointment/utils/appointment-date.util';
 import { AppointmentPageShellComponent } from '../appointment-page-shell.component';
 
@@ -26,6 +31,7 @@ export class AppointmentListComponent implements OnInit {
 
   protected readonly listRole = signal<ListRole>('patient');
   protected readonly statusFilter = signal<string>('all');
+  protected readonly viewFilter = signal<AppointmentViewFilter>('all');
   protected readonly searchQuery = signal('');
   protected readonly showBookedBanner = signal(false);
   protected readonly refreshTick = signal(0);
@@ -40,13 +46,19 @@ export class AppointmentListComponent implements OnInit {
 
   protected readonly pageConfig = computed(() => {
     const role = this.listRole();
+    const filter = this.viewFilter();
+    const filterLabel = VIEW_FILTER_LABELS[filter];
+
     if (role === 'admin') {
       return {
         badge: 'Admin',
-        title: 'Appointment list',
-        subtitle: 'All appointments across doctors and patients in the system.',
+        title: filter === 'all' ? 'Appointment list' : filterLabel,
+        subtitle:
+          filter === 'all'
+            ? 'All appointments across doctors and patients in the system.'
+            : `Showing ${filterLabel.toLowerCase()} across the system.`,
         homeLink: '/admin/home',
-        breadcrumb: 'All appointments',
+        breadcrumb: filter === 'all' ? 'All appointments' : filterLabel,
         bookLink: '',
         bookLabel: '',
       };
@@ -54,23 +66,34 @@ export class AppointmentListComponent implements OnInit {
     if (role === 'doctor') {
       return {
         badge: 'Doctor',
-        title: 'Appointment list',
-        subtitle: 'Appointments scheduled with you and your patients.',
+        title: filter === 'all' ? 'Appointment list' : filterLabel,
+        subtitle:
+          filter === 'all'
+            ? 'Appointments scheduled with you and your patients.'
+            : `Showing ${filterLabel.toLowerCase()} from your panel.`,
         homeLink: '/doctor/home',
-        breadcrumb: 'My appointments',
+        breadcrumb: filter === 'all' ? 'My appointments' : filterLabel,
         bookLink: '',
         bookLabel: '',
       };
     }
     return {
       badge: 'Patient',
-      title: 'My appointments',
-      subtitle: 'View and track your booked appointments.',
+      title: filter === 'all' ? 'My appointments' : filterLabel,
+      subtitle:
+        filter === 'all'
+          ? 'View and track your booked appointments.'
+          : `Showing your ${filterLabel.toLowerCase()}.`,
       homeLink: '/patient/home',
-      breadcrumb: 'My appointments',
+      breadcrumb: filter === 'all' ? 'My appointments' : filterLabel,
       bookLink: '/patient/appointments/book',
       bookLabel: 'Book appointment',
     };
+  });
+
+  protected readonly activeFilterLabel = computed(() => {
+    const filter = this.viewFilter();
+    return filter === 'all' ? null : VIEW_FILTER_LABELS[filter];
   });
 
   protected readonly appointments = computed(() => {
@@ -90,6 +113,9 @@ export class AppointmentListComponent implements OnInit {
     } else {
       list = this.appointmentStorage.getForPatient(session.userId);
     }
+
+    const todayIso = new Date().toISOString().slice(0, 10);
+    list = applyViewFilter(list, this.viewFilter(), todayIso);
 
     const status = this.statusFilter();
     if (status !== 'all') {
@@ -119,8 +145,21 @@ export class AppointmentListComponent implements OnInit {
       this.listRole.set('patient');
     }
 
-    if (this.route.snapshot.queryParamMap.get('booked') === '1') {
+    const params = this.route.snapshot.queryParamMap;
+    if (params.get('booked') === '1') {
       this.showBookedBanner.set(true);
+    }
+
+    const filter = params.get('filter') as AppointmentViewFilter | null;
+    if (filter && filter in VIEW_FILTER_LABELS) {
+      this.viewFilter.set(filter);
+    }
+
+    const status = params.get('status');
+    if (status) {
+      this.statusFilter.set(status);
+    } else if (filter === 'pending') {
+      this.statusFilter.set(AppointmentStatus.Pending);
     }
   }
 

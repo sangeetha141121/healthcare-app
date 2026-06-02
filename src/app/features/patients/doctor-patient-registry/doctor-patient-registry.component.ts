@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { formatDisplayDate } from '../../../core/appointment/utils/appointment-date.util';
 import type { RegistryPatient } from '../../../core/patient-registry/models/registry-patient.model';
@@ -21,6 +21,7 @@ export class DoctorPatientRegistryComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly registryService = inject(PatientRegistryService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly searchQuery = signal('');
   protected readonly selectedPatientId = signal<string | null>(null);
@@ -55,7 +56,11 @@ export class DoctorPatientRegistryComponent implements OnInit {
 
     const patients = this.registryService.getRegistryForDoctor(session.userId);
     this.allPatients.set(patients);
-    if (patients.length > 0) {
+
+    const patientParam = this.route.snapshot.queryParamMap.get('patient');
+    if (patientParam && patients.some((p) => p.patientId === patientParam)) {
+      this.selectedPatientId.set(patientParam);
+    } else if (patients.length > 0) {
       this.selectedPatientId.set(patients[0].patientId);
     }
   }

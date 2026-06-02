@@ -1,1 +1,5 @@
 /* Doctor-specific overrides (shared styles in profile-form.shared.css) */
+
+.btn-icon {
+  align-self: end;
+}

@@ -15,10 +15,16 @@
     </div>
   }
 
+  @if (activeFilterLabel(); as label) {
+    <div class="filter-context-banner" role="status">
+      Filtered view: <strong>{{ label }}</strong>
+    </div>
+  }
+
   <div class="list-toolbar">
     <div class="filter-field">
       <label for="status-filter">Status</label>
-      <select id="status-filter" (change)="onStatusFilter($event)">
+      <select id="status-filter" [value]="statusFilter()" (change)="onStatusFilter($event)">
         @for (opt of statusOptions; track opt.value) {
           <option [value]="opt.value">{{ opt.label }}</option>
         }

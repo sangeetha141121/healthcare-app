@@ -6,13 +6,49 @@
   profileLink="/patient/profile"
 >
   <section class="stats-grid" aria-label="Key metrics">
-    @for (stat of stats; track stat.label) {
-      <article class="stat-card stat-card--{{ stat.tone }}">
-        <p class="stat-label">{{ stat.label }}</p>
-        <p class="stat-value">{{ stat.value }}</p>
-        <p class="stat-hint">{{ stat.hint }}</p>
-      </article>
-    }
+    <a
+      class="stat-card stat-card--primary stat-card--clickable"
+      routerLink="/patient/appointments"
+      [queryParams]="{ filter: 'upcoming' }"
+      aria-label="View upcoming visits"
+    >
+      <p class="stat-label">Upcoming Visits</p>
+      <p class="stat-value">{{ stats().upcoming }}</p>
+      <p class="stat-hint">{{ stats().upcomingHint }}</p>
+      <div class="stat-card-footer">
+        <span>View upcoming appointments</span>
+        <span aria-hidden="true">→</span>
+      </div>
+    </a>
+
+    <a
+      class="stat-card stat-card--neutral stat-card--clickable"
+      routerLink="/patient/appointments"
+      [queryParams]="{ filter: 'completed' }"
+      aria-label="View completed visits"
+    >
+      <p class="stat-label">Completed Visits</p>
+      <p class="stat-value">{{ stats().completed }}</p>
+      <p class="stat-hint">{{ stats().completedHint }}</p>
+      <div class="stat-card-footer">
+        <span>View visit history</span>
+        <span aria-hidden="true">→</span>
+      </div>
+    </a>
+
+    <a
+      class="stat-card stat-card--accent stat-card--clickable"
+      routerLink="/patient/specialities"
+      aria-label="Browse specialities"
+    >
+      <p class="stat-label">Specialities Available</p>
+      <p class="stat-value">{{ stats().specialities }}</p>
+      <p class="stat-hint">{{ stats().specialitiesHint }}</p>
+      <div class="stat-card-footer">
+        <span>Browse all specialities</span>
+        <span aria-hidden="true">→</span>
+      </div>
+    </a>
   </section>
 
   <div class="dashboard-grid">
@@ -22,15 +58,21 @@
           <h2 id="specialities-heading">Specialities</h2>
           <p>Select a department to start booking</p>
         </div>
+        <a class="panel-link" routerLink="/patient/specialities">View all</a>
       </header>
       <div class="panel-body panel-body--padded">
         <div class="speciality-grid">
           @for (name of specialities; track name) {
-            <article class="speciality-card">
+            <a
+              class="speciality-card speciality-card--link"
+              [class.speciality-card--selected]="selectedSpeciality() === name"
+              [routerLink]="['/patient/specialities']"
+              [queryParams]="{ speciality: name }"
+            >
               <span class="speciality-card-icon" aria-hidden="true">{{ specialityIcon(name) }}</span>
               <h3>{{ name }}</h3>
-              <p>Find specialists near you</p>
-            </article>
+              <p>View doctors &amp; book</p>
+            </a>
           }
         </div>
       </div>
@@ -61,12 +103,18 @@
     </aside>
   </div>
 
-  <section class="panel" aria-labelledby="doctors-heading">
+  <section id="doctors-section" class="panel" aria-labelledby="doctors-heading">
     <header class="panel-header">
       <div>
         <h2 id="doctors-heading">Find a doctor</h2>
         <p>Search by name, speciality, or area</p>
       </div>
+      @if (selectedSpeciality()) {
+        <span class="filter-badge">
+          {{ selectedSpeciality() }}
+          <button type="button" class="filter-badge-clear" (click)="clearSpecialityFilter()" aria-label="Clear filter">×</button>
+        </span>
+      }
     </header>
     <div class="panel-body panel-body--padded">
       <div class="search-field">
@@ -94,6 +142,11 @@
               <div class="doctor-meta">
                 <p class="fee">${{ doctor.fees }}</p>
                 <p class="rating">★ {{ doctor.rating }}</p>
+                <a
+                  class="btn-book"
+                  routerLink="/patient/appointments/book"
+                  [queryParams]="{ speciality: doctor.speciality, doctor: doctor.id }"
+                >Book</a>
               </div>
             </article>
           }
@@ -108,32 +161,35 @@
         <h2 id="my-appointments-heading">Your appointments</h2>
         <p>Upcoming and pending visits</p>
       </div>
-      <a class="panel-link" routerLink="/patient/appointments">View all</a>
+      <a class="panel-link" routerLink="/patient/appointments" [queryParams]="{ filter: 'upcoming' }">View all</a>
     </header>
     <div class="panel-body">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th scope="col">Doctor</th>
-            <th scope="col">Speciality</th>
-            <th scope="col">When</th>
-            <th scope="col">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of appointments; track item.id) {
+      @if (appointmentPreview().length === 0) {
+        <p class="empty-state">No upcoming appointments. <a routerLink="/patient/appointments/book">Book one now</a></p>
+      } @else {
+        <table class="data-table">
+          <thead>
             <tr>
-              <td><strong>{{ item.doctorName }}</strong></td>
-              <td>{{ item.speciality }}</td>
-              <td>{{ item.dateLabel }}, {{ item.time }}</td>
-              <td>
-                <span [class]="statusClass(item.status)">{{ item.status }}</span>
-              </td>
+              <th scope="col">Doctor</th>
+              <th scope="col">Speciality</th>
+              <th scope="col">When</th>
+              <th scope="col">Status</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (item of appointmentPreview(); track item.id) {
+              <tr>
+                <td><strong>{{ item.doctorName }}</strong></td>
+                <td>{{ item.speciality }}</td>
+                <td>{{ item.dateLabel }}, {{ item.time }}</td>
+                <td>
+                  <span [class]="statusClass(item.status)">{{ item.status }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
     </div>
   </section>
-
 </app-home-shell>

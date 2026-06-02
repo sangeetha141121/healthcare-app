@@ -1,3 +1,14 @@
 a.panel-link {
   cursor: pointer;
 }
+
+.table-link {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+
+.table-link:hover {
+  text-decoration: underline;
+}
